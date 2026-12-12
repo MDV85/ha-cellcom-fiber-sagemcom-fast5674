@@ -16,8 +16,7 @@
 </p>
 
 <p align="center">
-  OPTICS, INTERNET, WI-FI, SPEED TEST AND REBOOT, LOCALLY AND WITHOUT THE CLOUD.<br>
-  ОПТИКА, ИНТЕРНЕТ, WI-FI, ЗАМЕР СКОРОСТИ И ПЕРЕЗАГРУЗКА, ЛОКАЛЬНО И БЕЗ ОБЛАКА.
+  <img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/tagline.png" width="100%" alt="Optics, internet, Wi-Fi, speed test and reboot, locally and without the cloud.">
 </p>
 
 <p align="center">
