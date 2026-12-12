@@ -344,10 +344,16 @@ class CellcomApi:
         raise CellcomError("ping timed out")
 
     async def _speed_direction(self, direction: str) -> dict[str, Any]:
-        cfg = await self._auth_get(f"/api/v1/internet_utilities/speedtest/{direction}_config")
+        path = f"/api/v1/internet_utilities/speedtest/{direction}"
+        key = f"{direction}_diagnostics"
+        cfg = await self._auth_get(f"{path}_config")
         cfg = (cfg or {}).get(f"{direction}_config") or {}
         if not cfg.get("url"):
             raise CellcomError(f"Router has no {direction} speedtest server")
+        # remember the previous result: right after a new request some firmware
+        # still reports the old one as COMPLETED for a moment
+        prev = ((await self._auth_get(path)) or {}).get(key) or {}
+        prev_sig = (prev.get("eom_time"), prev.get("bom_time"), str(prev.get("total_rate")))
         body = {
             "requested": "true",
             "url": str(cfg["url"]),
@@ -356,16 +362,23 @@ class CellcomApi:
         }
         if direction == "upload":
             body["test_file_length"] = str(UPLOAD_TEST_BYTES)
-        await self._auth_put(f"/api/v1/internet_utilities/speedtest/{direction}", body)
+        await self._auth_put(path, body)
         loop = asyncio.get_running_loop()
-        end = loop.time() + SPEEDTEST_TIMEOUT
+        start = loop.time()
+        end = start + SPEEDTEST_TIMEOUT
+        seen_running = False
         while loop.time() < end:
             await asyncio.sleep(1)
-            res = await self._auth_get(f"/api/v1/internet_utilities/speedtest/{direction}")
-            diag = (res or {}).get(f"{direction}_diagnostics") or {}
+            diag = ((await self._auth_get(path)) or {}).get(key) or {}
             state = str(diag.get("diagnostics_state", "")).upper()
-            if state and state not in ("REQUESTED", "NONE", "IN_PROGRESS"):
-                return diag
+            if not state or state in ("REQUESTED", "NONE", "IN_PROGRESS"):
+                seen_running = True
+                continue
+            sig = (diag.get("eom_time"), diag.get("bom_time"), str(diag.get("total_rate")))
+            if not seen_running and sig == prev_sig and loop.time() - start < 20:
+                continue  # still the old result
+            _LOGGER.debug("%s speedtest result: %s", direction, diag)
+            return diag
         raise CellcomError(f"{direction} speedtest timed out")
 
     async def run_speedtest(self) -> dict[str, float | None]:
@@ -384,10 +397,15 @@ class CellcomApi:
                 up = {}
         result["download"] = parse_speed(down, "total_bytes_received")
         result["upload"] = parse_speed(up, "total_bytes_sent")
-        if result["upload"] is None and up:
-            _LOGGER.info(
-                "Router upload test gave no usable result (sent %s bytes)",
+        if result["upload"] is None:
+            _LOGGER.warning(
+                "Router upload test gave no usable result: state=%s, bytes=%s, "
+                "rate=%s, bom=%s, eom=%s",
+                up.get("diagnostics_state"),
                 up.get("total_bytes_sent"),
+                up.get("total_rate"),
+                up.get("bom_time"),
+                up.get("eom_time"),
             )
         return result
 
