@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Cellcom Fiber for Sagemcom FAST5674",
+        "title": "Sagemcom FAST5674",
         "description": "Enter the address and admin login of the Cellcom router. Status sensors work without login; the password is needed for the Wi-Fi switches.",
         "data": {
           "host": "Router address",

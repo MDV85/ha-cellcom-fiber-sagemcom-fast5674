@@ -1,4 +1,4 @@
-# Cellcom Fiber for Sagemcom FAST5674
+# Sagemcom FAST5674 (Cellcom Fiber)
 
 Home Assistant integration for the **Sagemcom FAST5674** fiber router supplied by Cellcom (Israel).
 It reads optical, WAN and router status, switches Wi-Fi networks, runs the router's built-in speed test and can reboot the router.
@@ -94,7 +94,7 @@ response_variable: result
 
 ## Diagnostics
 
-Settings → Devices & services → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Download diagnostics**. Passwords, serial numbers, IP and MAC addresses and network names are removed from the file.
+Settings → Devices & services → Sagemcom FAST5674 → ⋮ → **Download diagnostics**. Passwords, serial numbers, IP and MAC addresses and network names are removed from the file.
 
 ## Languages
 
@@ -104,17 +104,17 @@ English, Hebrew and Russian setup screens. Entity names and states are in Englis
 
 1. HACS → ⋮ → **Custom repositories**.
 2. Repository: `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`, type: **Integration** → **Add**.
-3. Find **Cellcom Fiber for Sagemcom FAST5674** → **Download**.
+3. Find **Sagemcom FAST5674** → **Download**.
 4. Restart Home Assistant.
-5. Settings → Devices & services → **+ Add integration** → **Cellcom Fiber for Sagemcom FAST5674**.
+5. Settings → Devices & services → **+ Add integration** → **Sagemcom FAST5674**.
 6. Enter the router address (usually `10.100.102.1`), username (usually `home`) and admin password.
 
 Polling intervals can be changed in the integration options.
 
 ## Removal
 
-1. Settings → Devices & services → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Delete**.
-2. HACS → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Remove**.
+1. Settings → Devices & services → Sagemcom FAST5674 → ⋮ → **Delete**.
+2. HACS → Sagemcom FAST5674 → ⋮ → **Remove**.
 3. Restart Home Assistant.
 
 The integration does not add anything to `configuration.yaml`.

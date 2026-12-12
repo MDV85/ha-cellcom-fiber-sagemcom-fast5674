@@ -1,4 +1,4 @@
-"""Config flow for Cellcom Fiber for Sagemcom FAST5674."""
+"""Config flow for Sagemcom FAST5674."""
 
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ class CellcomConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 await self.async_set_unique_id(unique)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="Cellcom Fiber for Sagemcom FAST5674", data=user_input)
+                return self.async_create_entry(title="Sagemcom FAST5674", data=user_input)
         return self.async_show_form(
             step_id="user", data_schema=_schema(user_input or {}), errors=errors
         )

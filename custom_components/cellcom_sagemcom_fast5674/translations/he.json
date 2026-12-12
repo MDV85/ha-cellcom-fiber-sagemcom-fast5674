@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Cellcom Fiber for Sagemcom FAST5674",
+        "title": "Sagemcom FAST5674",
         "description": "הזינו את הכתובת ופרטי ההתחברות של הנתב. חיישני המצב פועלים ללא התחברות; הסיסמה נדרשת למתגים, לבדיקת המהירות ולאתחול.",
         "data": {
           "host": "כתובת הנתב",

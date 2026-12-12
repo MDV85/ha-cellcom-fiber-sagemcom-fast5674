@@ -81,6 +81,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> bool:
+    if entry.title in ("Cellcom FAST5674", "Cellcom Fiber for Sagemcom FAST5674"):
+        hass.config_entries.async_update_entry(entry, title="Sagemcom FAST5674")
     session = async_create_clientsession(hass, cookie_jar=aiohttp.DummyCookieJar())
     api = CellcomApi(
         session,
