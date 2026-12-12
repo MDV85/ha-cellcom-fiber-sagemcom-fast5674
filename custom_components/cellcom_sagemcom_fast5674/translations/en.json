@@ -42,104 +42,148 @@
   "entity": {
     "sensor": {
       "optical_status": {
-        "name": "Optical status"
+        "name": "Optical Link Status"
       },
       "optical_rx_power": {
-        "name": "Optical Rx power"
+        "name": "Optical Module Rx Power"
       },
       "optical_tx_power": {
-        "name": "Optical Tx power"
+        "name": "Optical Module Tx Power"
       },
       "optical_temperature": {
-        "name": "Optical module temperature"
+        "name": "Optical Module Temperature"
       },
       "optical_last_change": {
-        "name": "Optical status last change"
+        "name": "Optical Link Last Change"
       },
       "wan_status": {
-        "name": "WAN status"
+        "name": "WAN Status"
       },
       "public_ip": {
-        "name": "Public IP"
+        "name": "Public IPv4 Address"
       },
       "ipv4_status": {
-        "name": "IPv4 status"
+        "name": "IPv4 Status"
       },
       "online_duration": {
-        "name": "Online duration"
+        "name": "IPv4 Online Duration"
       },
       "router_uptime": {
-        "name": "Router uptime"
+        "name": "Uptime"
       },
       "cpu_load": {
-        "name": "CPU load"
+        "name": "CPU Load"
       },
       "memory_usage": {
-        "name": "Memory usage"
+        "name": "Memory Usage"
       },
       "nat_connections": {
-        "name": "NAT connections"
+        "name": "NAT Entries Used"
       },
       "voice_line": {
-        "name": "Voice line"
+        "name": "Voice Line Status"
       },
       "connected_devices": {
-        "name": "Connected devices"
+        "name": "Connected Devices"
       },
       "wan_download": {
-        "name": "WAN downloaded"
+        "name": "WAN Received"
       },
       "wan_upload": {
-        "name": "WAN uploaded"
+        "name": "WAN Transmitted"
       },
       "speedtest_download": {
-        "name": "Speedtest download"
+        "name": "Speed Test Download"
       },
       "speedtest_upload": {
-        "name": "Speedtest upload"
-      },
-      "speedtest_last_run": {
-        "name": "Speedtest last run"
+        "name": "Speed Test Upload"
       },
       "speedtest_ping": {
-        "name": "Speedtest ping"
+        "name": "Speed Test Ping"
+      },
+      "speedtest_last_run": {
+        "name": "Speed Test Last Run"
       }
     },
     "binary_sensor": {
       "optical_link": {
-        "name": "Optical link"
+        "name": "Optical Link",
+        "state": {
+          "on": "Connected",
+          "off": "Disconnected"
+        }
       },
       "internet": {
-        "name": "Internet"
+        "name": "Internet Status",
+        "state": {
+          "on": "Connected",
+          "off": "Disconnected"
+        }
       },
       "bridge_mode": {
-        "name": "Bridge mode"
+        "name": "Bridge Mode",
+        "state": {
+          "on": "Enabled",
+          "off": "Disabled"
+        }
       },
       "vpn_client_connected": {
-        "name": "VPN client connected"
+        "name": "VPN Client",
+        "state": {
+          "on": "Connected",
+          "off": "Disconnected"
+        }
       }
     },
     "switch": {
       "wifi_2_4ghz": {
-        "name": "Wi-Fi 2.4 GHz"
+        "name": "2.4GHz Wi-Fi",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "wifi_5ghz": {
-        "name": "Wi-Fi 5 GHz"
+        "name": "5GHz Wi-Fi",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "guest_2_4ghz": {
-        "name": "Guest Wi-Fi 2.4 GHz"
+        "name": "2.4GHz Guest",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "guest_5ghz": {
-        "name": "Guest Wi-Fi 5 GHz"
+        "name": "5GHz Guest",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "led_dark_mode": {
-        "name": "LED dark mode"
+        "name": "LED Dark Mode",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "vpn_wireguard": {
-        "name": "VPN WireGuard"
+        "name": "VPN WireGuard",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       },
       "vpn_ipsec": {
-        "name": "VPN IPsec"
+        "name": "VPN IPsec",
+        "state": {
+          "on": "On",
+          "off": "Off"
+        }
       }
     },
     "button": {
@@ -147,12 +191,12 @@
         "name": "Reboot"
       },
       "speedtest": {
-        "name": "Run speedtest"
+        "name": "Speed Test"
       }
     },
     "select": {
       "led_brightness": {
-        "name": "LED brightness"
+        "name": "LED Brightness"
       }
     }
   }
