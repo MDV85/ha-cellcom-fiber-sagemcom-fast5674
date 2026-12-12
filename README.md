@@ -112,8 +112,8 @@
 
 1. Settings → Devices & services → **Add integration**.
 2. Choose **Sagemcom F@st 5674**.
-3. Router address (Cellcom: `10.100.102.1`).
-4. Username (Cellcom: `home`) and password.
+3. Router address (default: `10.100.102.1`).
+4. Username (default: `home`) and your password.
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-setup.png" width="100%" alt="Setup notes"></p>
 
@@ -233,8 +233,8 @@ response_variable: result
 
 1. Настройки → Устройства и службы → **Добавить интеграцию**.
 2. Выберите **Sagemcom F@st 5674**.
-3. Адрес роутера (Cellcom: `10.100.102.1`).
-4. Логин (Cellcom: `home`) и пароль.
+3. Адрес роутера (по умолчанию: `10.100.102.1`).
+4. Логин (по умолчанию: `home`) и ваш пароль.
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-setup.png" width="100%" alt="Setup notes"></p>
 
