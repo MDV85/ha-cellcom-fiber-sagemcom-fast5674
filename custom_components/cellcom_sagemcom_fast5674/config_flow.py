@@ -70,7 +70,7 @@ class CellcomConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 await self.async_set_unique_id(unique)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(title="Sagemcom F@ST5674", data=user_input)
+                return self.async_create_entry(title="Sagemcom F@st 5674", data=user_input)
         return self.async_show_form(
             step_id="user", data_schema=_schema(user_input or {}), errors=errors
         )

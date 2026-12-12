@@ -1,6 +1,6 @@
 {
   "domain": "cellcom_sagemcom_fast5674",
-  "name": "Sagemcom F@ST5674",
+  "name": "Sagemcom F@st 5674",
   "codeowners": [
     "@MDV85"
   ],
@@ -10,5 +10,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues",
   "requirements": [],
-  "version": "1.2.0"
+  "version": "1.2.1"
 }
