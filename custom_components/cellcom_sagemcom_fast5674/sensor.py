@@ -191,10 +191,40 @@ def _connected(details: dict) -> int | None:
     return None if act is None else len(act)
 
 
+def _host_entry(h: dict) -> dict[str, Any]:
+    eth = h.get("ethernet") if isinstance(h.get("ethernet"), dict) else {}
+    wifi = h.get("wireless") if isinstance(h.get("wireless"), dict) else {}
+    name = (
+        h.get("friendlyHostname")
+        or h.get("friendlyname")
+        or h.get("hostname")
+        or h.get("ipaddress")
+        or h.get("ipAddress")
+    )
+    entry: dict[str, Any] = {
+        "name": name,
+        "ip": h.get("ipaddress") or h.get("ipAddress"),
+        "mac": h.get("macaddress") or h.get("macAddress"),
+        "connection": h.get("link"),
+    }
+    if eth.get("port"):
+        entry["port"] = f"LAN{eth.get('port')}"
+    if eth.get("speed"):
+        entry["speed_mbps"] = eth.get("speed")
+    band = h.get("band") or wifi.get("band")
+    if band:
+        entry["band"] = band
+    return entry
+
+
 def _connected_attrs(details: dict) -> dict[str, Any]:
     act = _hosts_active(details) or []
     wired = sum(1 for h in act if str(h.get("link", "")).lower().startswith("eth"))
-    return {"wired": wired, "wireless": len(act) - wired}
+    return {
+        "wired": wired,
+        "wireless": len(act) - wired,
+        "devices": [_host_entry(h) for h in act],
+    }
 
 
 def _wan_bytes(direction: str) -> Callable[[dict], float | None]:

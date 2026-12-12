@@ -55,7 +55,7 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Speed test upload, Mbit/s (`unknown` if the router returned an invalid result) |
 | `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | Ping from the router to 8.8.8.8 over WAN, ms (attributes: min, max, packet loss %) |
 | `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Time of the last speed test |
-| `sensor.cellcom_sagemcom_fast5674_connected_devices` | Devices connected to the router (attributes: wired / wireless) |
+| `sensor.cellcom_sagemcom_fast5674_connected_devices` | Devices connected to the router (attributes: wired / wireless count and a `devices` list with name, IP, MAC, connection, port) |
 | `sensor.cellcom_sagemcom_fast5674_wan_download` / `…_wan_upload` | WAN received / transmitted total, GB * |
 | `binary_sensor.cellcom_sagemcom_fast5674_bridge_mode` | Bridge mode, status only * |
 | `select.cellcom_sagemcom_fast5674_led_brightness` | LED brightness * |
