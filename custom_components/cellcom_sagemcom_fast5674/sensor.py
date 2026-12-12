@@ -75,7 +75,7 @@ class CellcomSensorDescription(SensorEntityDescription):
 SENSORS: tuple[CellcomSensorDescription, ...] = (
     CellcomSensorDescription(
         key="optical_status",
-        icon="mdi:fiber-manual-record",
+        icon="mdi:transit-connection-variant",
         value_fn=lambda i, o: _gpon(i).get("status"),
     ),
     CellcomSensorDescription(
