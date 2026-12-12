@@ -39,6 +39,8 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_wan_status` | WAN status (`Up` / `Down`) |
 | `sensor.cellcom_sagemcom_fast5674_public_ip` | Public IPv4 address |
 | `sensor.cellcom_sagemcom_fast5674_ipv4_status` | IPv4 status |
+| `sensor.cellcom_sagemcom_fast5674_connection_type` | WAN connection type (`PPPoE`, `Dynamic IP`, `Static IP`; attributes: VLAN, MTU). The PPPoE username and password are never read into Home Assistant |
+| `sensor.cellcom_sagemcom_fast5674_lan_ipv4` | Router LAN IPv4 address (attribute: subnet mask) |
 | `sensor.cellcom_sagemcom_fast5674_online_duration` | IPv4 online duration |
 | `sensor.cellcom_sagemcom_fast5674_router_uptime` | Router uptime |
 | `sensor.cellcom_sagemcom_fast5674_cpu_load` | CPU load, % |

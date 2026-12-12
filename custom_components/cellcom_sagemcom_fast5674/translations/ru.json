@@ -112,6 +112,12 @@
       },
       "lan_speed": {
         "name": "{port} Speed"
+      },
+      "connection_type": {
+        "name": "Connection Type"
+      },
+      "lan_ipv4": {
+        "name": "LAN IPv4 Address"
       }
     },
     "binary_sensor": {

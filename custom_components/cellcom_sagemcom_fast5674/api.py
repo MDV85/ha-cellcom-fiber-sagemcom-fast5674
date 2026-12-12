@@ -319,6 +319,26 @@ class CellcomApi:
                 else None
             )
 
+            wan4 = await self._auth_get("/api/v1/wan/ipv4")
+            wan4 = ((wan4 or {}).get("wan") or {}).get("ipv4")
+            # only non-secret fields are kept (no PPP username / password)
+            out["wan_ipv4"] = (
+                {
+                    "addressing_type": wan4.get("addressing_type"),
+                    "vlan": wan4.get("vlanId"),
+                    "mtu": wan4.get("mtu"),
+                }
+                if isinstance(wan4, dict)
+                else None
+            )
+
+            dev = await self._auth_get("/api/v1/deviceInfo")
+            out["lan_ipv4"] = (
+                {"address": dev.get("localIpv4Address"), "subnet": dev.get("localSubnetMask")}
+                if isinstance(dev, dict) and dev.get("localIpv4Address")
+                else None
+            )
+
             stats = await self._auth_get("/api/v1/wan/ip/stats")
             stats = (((stats or {}).get("wan") or {}).get("ip") or {}).get("stats")
             out["wan_stats"] = stats if isinstance(stats, dict) else None

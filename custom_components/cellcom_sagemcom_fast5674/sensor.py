@@ -246,6 +246,37 @@ def _wan_rate(direction: str) -> Callable[[dict], float | None]:
     return _fn
 
 
+CONNECTION_TYPES = {
+    "PPP": "PPPoE",
+    "PPPOE": "PPPoE",
+    "IPCP": "PPPoE",
+    "DHCP": "Dynamic IP",
+    "DYNAMIC": "Dynamic IP",
+    "STATIC": "Static IP",
+}
+
+
+def _conn_type(details: dict) -> str | None:
+    wan = details.get("wan_ipv4") or {}
+    raw = str(wan.get("addressing_type") or "").strip()
+    if not raw:
+        return None
+    return CONNECTION_TYPES.get(raw.upper(), raw)
+
+
+def _conn_attrs(details: dict) -> dict[str, Any]:
+    wan = details.get("wan_ipv4") or {}
+    return {"vlan": wan.get("vlan"), "mtu": wan.get("mtu")}
+
+
+def _lan_ip(details: dict) -> str | None:
+    return (details.get("lan_ipv4") or {}).get("address")
+
+
+def _lan_attrs(details: dict) -> dict[str, Any]:
+    return {"subnet_mask": (details.get("lan_ipv4") or {}).get("subnet")}
+
+
 @dataclass(frozen=True, kw_only=True)
 class CellcomDetailSensorDescription(SensorEntityDescription):
     """Sensor fed by the login poll."""
@@ -299,6 +330,23 @@ DETAIL_SENSORS: tuple[CellcomDetailSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=_wan_rate("tx"),
+    ),
+)
+
+DETAIL_SENSORS = DETAIL_SENSORS + (
+    CellcomDetailSensorDescription(
+        key="connection_type",
+        icon="mdi:wan",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_conn_type,
+        attrs_fn=_conn_attrs,
+    ),
+    CellcomDetailSensorDescription(
+        key="lan_ipv4",
+        icon="mdi:ip-network-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_lan_ip,
+        attrs_fn=_lan_attrs,
     ),
 )
 
