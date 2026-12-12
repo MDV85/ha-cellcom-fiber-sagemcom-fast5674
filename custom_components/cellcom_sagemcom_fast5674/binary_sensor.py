@@ -1,4 +1,4 @@
-"""Binary sensors for the Cellcom FAST5674 router."""
+"""Binary sensors for the Sagemcom FAST5674 router."""
 
 from __future__ import annotations
 

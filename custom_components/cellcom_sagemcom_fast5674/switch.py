@@ -1,4 +1,4 @@
-"""Wi-Fi switches for the Cellcom FAST5674 router."""
+"""Wi-Fi switches for the Sagemcom FAST5674 router."""
 
 from __future__ import annotations
 

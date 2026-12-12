@@ -1,4 +1,4 @@
-"""Buttons for the Cellcom FAST5674 router: reboot and speedtest."""
+"""Buttons for the Sagemcom FAST5674 router: reboot and speedtest."""
 
 from __future__ import annotations
 

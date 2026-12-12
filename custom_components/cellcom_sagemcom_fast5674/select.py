@@ -1,4 +1,4 @@
-"""LED brightness select for the Cellcom FAST5674 router."""
+"""LED brightness select for the Sagemcom FAST5674 router."""
 
 from __future__ import annotations
 

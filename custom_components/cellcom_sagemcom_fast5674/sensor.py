@@ -1,4 +1,4 @@
-"""Sensors for the Cellcom FAST5674 router."""
+"""Sensors for the Sagemcom FAST5674 router."""
 
 from __future__ import annotations
 

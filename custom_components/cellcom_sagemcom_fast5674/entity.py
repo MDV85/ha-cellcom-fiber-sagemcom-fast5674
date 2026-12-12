@@ -1,4 +1,4 @@
-"""Base entity for the Cellcom FAST5674 integration."""
+"""Base entity for the Sagemcom FAST5674 integration."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
         host = entry.data.get("host")
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
-            name="Cellcom FAST5674",
+            name="Sagemcom FAST5674",
             manufacturer=MANUFACTURER,
             model=info.get("productClass") or DEFAULT_MODEL,
             sw_version=info.get("softwareVersion") or opn.get("firmware"),
