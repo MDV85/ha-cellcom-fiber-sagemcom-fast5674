@@ -302,6 +302,23 @@ class CellcomApi:
                 if isinstance(wg, dict) and "connected" in wg:
                     out["vpn_client"] = bool(_bool(wg.get("connected")))
 
+            lan = await self._auth_get("/api/v1/lan/stats")
+            ifaces = ((lan or {}).get("lan") or {}).get("interfaces")
+            out["lan_ports"] = (
+                [
+                    {
+                        "alias": str(i.get("alias") or i.get("name") or ""),
+                        "status": str(i.get("status") or ""),
+                        "speed": i.get("curbitrate"),
+                        "enabled": _bool(i.get("enable")),
+                    }
+                    for i in ifaces
+                    if isinstance(i, dict) and str(i.get("role", "LAN")).upper() == "LAN"
+                ]
+                if isinstance(ifaces, list)
+                else None
+            )
+
             stats = await self._auth_get("/api/v1/wan/ip/stats")
             stats = (((stats or {}).get("wan") or {}).get("ip") or {}).get("stats")
             out["wan_stats"] = stats if isinstance(stats, dict) else None
@@ -317,11 +334,16 @@ class CellcomApi:
             if status not in (200, 202, 204):
                 raise CellcomError(f"reboot -> HTTP {status}")
 
-    async def _ping(self) -> dict[str, Any]:
+    async def ping(self, host: str, count: int = PING_COUNT) -> dict[str, Any]:
+        """Ping any host from the router over WAN (own session)."""
+        async with self._session_ctx():
+            return await self._ping(host, count)
+
+    async def _ping(self, host: str = PING_HOST, count: int = PING_COUNT) -> dict[str, Any]:
         """Ping from the router over WAN. Returns avg/min/max ms and loss %."""
         await self._auth_put(
             "/api/v1/internet_utilities/ping_config",
-            {"host": PING_HOST, "numberOfRepetitions": str(PING_COUNT), "interface": "WAN"},
+            {"host": host, "numberOfRepetitions": str(count), "interface": "WAN"},
         )
         await self._auth_put("/api/v1/internet_utilities/ping", {"requested": "true"})
         loop = asyncio.get_running_loop()

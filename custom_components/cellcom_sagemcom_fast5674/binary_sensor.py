@@ -66,6 +66,9 @@ async def async_setup_entry(
         entities.append(CellcomBridgeMode(coordinator))
     if details.get("vpn") is not None:
         entities.append(CellcomVpnClient(coordinator))
+    for port in details.get("lan_ports") or []:
+        if port.get("alias"):
+            entities.append(CellcomLanLink(coordinator, port["alias"]))
     async_add_entities(entities)
 
 
@@ -115,3 +118,36 @@ class CellcomVpnClient(CellcomDetailEntity, BinarySensorEntity):
         if not vpn.get("enabled"):
             return False
         return self._details.get("vpn_client")
+
+
+class CellcomLanLink(CellcomDetailEntity, BinarySensorEntity):
+    """Something is plugged into this LAN port and the link is up."""
+
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_icon = "mdi:ethernet"
+
+    def __init__(self, main, alias: str) -> None:
+        super().__init__(main, f"{alias.lower()}_link", "binary_sensor", "lan_link", {"port": alias})
+        self._alias = alias
+
+    def _port(self) -> dict | None:
+        return next(
+            (p for p in self._details.get("lan_ports") or [] if p.get("alias") == self._alias),
+            None,
+        )
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._port() is not None
+
+    @property
+    def is_on(self) -> bool | None:
+        port = self._port()
+        if port is None:
+            return None
+        return str(port.get("status", "")).upper() == "UP"
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        port = self._port() or {}
+        return {"status": port.get("status"), "speed_mbps": port.get("speed")}

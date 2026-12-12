@@ -3,14 +3,24 @@
 from __future__ import annotations
 
 import aiohttp
+import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import (
+    HomeAssistant,
+    ServiceCall,
+    ServiceResponse,
+    SupportsResponse,
+)
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
+from homeassistant.helpers.typing import ConfigType
 
-from .api import CellcomApi
+from .api import CellcomApi, CellcomError
 from .const import (
+    DOMAIN,
     CONF_DETAIL_INTERVAL,
     CONF_SCAN_INTERVAL,
     DEFAULT_DETAIL_INTERVAL,
@@ -27,6 +37,47 @@ PLATFORMS = [
 ]
 
 type CellcomConfigEntry = ConfigEntry[CellcomCoordinator]
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+PING_SCHEMA = vol.Schema(
+    {
+        vol.Required("host"): cv.string,
+        vol.Optional("count", default=4): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
+        vol.Optional("config_entry_id"): cv.string,
+    }
+)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Register the ping action."""
+
+    async def _ping(call: ServiceCall) -> ServiceResponse:
+        entries = [
+            e for e in hass.config_entries.async_loaded_entries(DOMAIN)
+        ]
+        wanted = call.data.get("config_entry_id")
+        if wanted:
+            entries = [e for e in entries if e.entry_id == wanted]
+        if not entries:
+            raise ServiceValidationError("No loaded Cellcom router found")
+        api = entries[0].runtime_data.api
+        try:
+            res = await api.ping(call.data["host"], call.data["count"])
+        except CellcomError as err:
+            raise HomeAssistantError(f"Router error: {err}") from err
+        return {
+            "host": call.data["host"],
+            "average_ms": res.get("ping"),
+            "min_ms": res.get("ping_min"),
+            "max_ms": res.get("ping_max"),
+            "packet_loss_percent": res.get("ping_loss"),
+        }
+
+    hass.services.async_register(
+        DOMAIN, "ping", _ping, schema=PING_SCHEMA, supports_response=SupportsResponse.ONLY
+    )
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> bool:

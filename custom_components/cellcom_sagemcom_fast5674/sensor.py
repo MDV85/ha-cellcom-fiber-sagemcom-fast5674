@@ -238,6 +238,14 @@ def _wan_bytes(direction: str) -> Callable[[dict], float | None]:
     return _fn
 
 
+def _wan_rate(direction: str) -> Callable[[dict], float | None]:
+    def _fn(details: dict) -> float | None:
+        rate = details.get("wan_rate") or {}
+        return rate.get(direction)
+
+    return _fn
+
+
 @dataclass(frozen=True, kw_only=True)
 class CellcomDetailSensorDescription(SensorEntityDescription):
     """Sensor fed by the login poll."""
@@ -274,7 +282,27 @@ DETAIL_SENSORS: tuple[CellcomDetailSensorDescription, ...] = (
         state_class=SensorStateClass.TOTAL_INCREASING,
         value_fn=_wan_bytes("tx"),
     ),
+    CellcomDetailSensorDescription(
+        key="wan_download_rate",
+        icon="mdi:download",
+        native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_wan_rate("rx"),
+    ),
+    CellcomDetailSensorDescription(
+        key="wan_upload_rate",
+        icon="mdi:upload",
+        native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_wan_rate("tx"),
+    ),
 )
+
+RATE_KEYS = {"wan_download_rate": "wan_download", "wan_upload_rate": "wan_upload"}
 
 SPEED_SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(
@@ -316,10 +344,15 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [CellcomSensor(coordinator, d) for d in SENSORS]
     entities += [CellcomSpeedSensor(coordinator, d) for d in SPEED_SENSORS]
     details = (coordinator.details.data or {}) if coordinator.details else {}
+    by_key = {d.key: d for d in DETAIL_SENSORS}
     for d in DETAIL_SENSORS:
         # connected devices always; the rest only when the router offers them
-        if d.key == "connected_devices" or d.value_fn(details) is not None:
+        probe = by_key[RATE_KEYS[d.key]] if d.key in RATE_KEYS else d
+        if d.key == "connected_devices" or probe.value_fn(details) is not None:
             entities.append(CellcomDetailSensor(coordinator, d))
+    for port in details.get("lan_ports") or []:
+        if port.get("alias"):
+            entities.append(CellcomLanSpeed(coordinator, port["alias"]))
     async_add_entities(entities)
 
 
@@ -344,6 +377,38 @@ class CellcomDetailSensor(CellcomDetailEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         fn = self.entity_description.attrs_fn
         return fn(self._details) if fn else None
+
+
+class CellcomLanSpeed(CellcomDetailEntity, SensorEntity):
+    """Link speed of a LAN port (0 when nothing is plugged in)."""
+
+    _attr_icon = "mdi:ethernet"
+    _attr_native_unit_of_measurement = UnitOfDataRate.MEGABITS_PER_SECOND
+    _attr_device_class = SensorDeviceClass.DATA_RATE
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, main, alias: str) -> None:
+        super().__init__(
+            main, f"{alias.lower()}_speed", "sensor", "lan_speed", {"port": alias}
+        )
+        self._alias = alias
+
+    def _port(self) -> dict | None:
+        return next(
+            (p for p in self._details.get("lan_ports") or [] if p.get("alias") == self._alias),
+            None,
+        )
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._port() is not None
+
+    @property
+    def native_value(self) -> float | None:
+        port = self._port() or {}
+        if str(port.get("status", "")).upper() != "UP":
+            return 0
+        return _num(port.get("speed"))
 
 
 class CellcomSpeedSensor(CellcomEntity, RestoreSensor):

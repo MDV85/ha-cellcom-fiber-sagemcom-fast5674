@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -76,10 +77,42 @@ class CellcomDetailCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(seconds=interval),
         )
         self.api = api
+        self._last_wan: tuple[float, float, float] | None = None  # time, rx, tx
+
+    def _rates(self, data: dict[str, Any]) -> None:
+        """Average WAN throughput (Mbit/s) since the previous poll."""
+        data["wan_rate"] = None
+        stats = data.get("wan_stats") or {}
+
+        def _b(direction: str) -> float | None:
+            block = stats.get(direction)
+            if isinstance(block, dict):
+                block = block.get("bytes")
+            try:
+                return float(block)
+            except (TypeError, ValueError):
+                return None
+
+        rx, tx = _b("rx"), _b("tx")
+        if rx is None or tx is None:
+            return
+        now = time.monotonic()
+        prev, self._last_wan = self._last_wan, (now, rx, tx)
+        if prev is None:
+            return
+        dt = now - prev[0]
+        if dt <= 0 or rx < prev[1] or tx < prev[2]:  # counter reset (reboot)
+            return
+        data["wan_rate"] = {
+            "rx": round((rx - prev[1]) * 8 / dt / 1_000_000, 2),
+            "tx": round((tx - prev[2]) * 8 / dt / 1_000_000, 2),
+        }
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
-            return await self.api.get_details()
+            data = await self.api.get_details()
+            self._rates(data)
+            return data
         except CellcomAuthError as err:
             raise UpdateFailed(f"Router rejected the login: {err}") from err
         except CellcomError as err:

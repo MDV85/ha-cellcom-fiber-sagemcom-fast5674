@@ -21,7 +21,7 @@ Everything works locally, without any cloud.
 
 **Binary sensors:** Optical Link (fiber signal from the provider) and Internet Status (the router got internet from the provider).
 
-**Switches** (admin login required): 2.4GHz Wi-Fi, 5GHz Wi-Fi, 2.4GHz Guest, 5GHz Guest.
+**Switches** (admin login required): Wireless 2.4 GHz, Wireless 5 GHz, Wireless 2.4 GHz Guest, Wireless 5 GHz Guest.
 
 **Buttons:** Reboot and Speed Test (ping, download and upload, measured by the router itself).
 
@@ -45,10 +45,10 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_memory_usage` | Memory usage, % |
 | `sensor.cellcom_sagemcom_fast5674_nat_connections` | NAT entries in use |
 | `sensor.cellcom_sagemcom_fast5674_voice_line` | Voice line status (disabled by default) |
-| `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | 2.4GHz Wi-Fi |
-| `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | 5GHz Wi-Fi |
-| `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | 2.4GHz Guest Wi-Fi |
-| `switch.cellcom_sagemcom_fast5674_guest_5ghz` | 5GHz Guest Wi-Fi |
+| `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Wireless 2.4 GHz |
+| `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Wireless 5 GHz |
+| `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Wireless 2.4 GHz Guest |
+| `switch.cellcom_sagemcom_fast5674_guest_5ghz` | Wireless 5 GHz Guest |
 | `button.cellcom_sagemcom_fast5674_reboot` | Reboot the router (internet is down for 2–3 minutes) |
 | `button.cellcom_sagemcom_fast5674_speedtest` | Run the router's built-in tests: ping, download, upload |
 | `sensor.cellcom_sagemcom_fast5674_speedtest_download` | Speed test download, Mbit/s |
@@ -57,6 +57,9 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Time of the last speed test |
 | `sensor.cellcom_sagemcom_fast5674_connected_devices` | Devices connected to the router (attributes: wired / wireless count and a `devices` list with name, IP, MAC, connection, port) |
 | `sensor.cellcom_sagemcom_fast5674_wan_download` / `…_wan_upload` | WAN received / transmitted total, GB * |
+| `sensor.cellcom_sagemcom_fast5674_wan_download_rate` / `…_wan_upload_rate` | Current WAN throughput, Mbit/s (average since the previous poll) * |
+| `binary_sensor.cellcom_sagemcom_fast5674_lan1_link` (one per port) | A cable is plugged into the LAN port and the link is up * |
+| `sensor.cellcom_sagemcom_fast5674_lan1_speed` (one per port) | LAN port link speed, Mbit/s (0 when nothing is plugged in) * |
 | `binary_sensor.cellcom_sagemcom_fast5674_bridge_mode` | Bridge mode, status only * |
 | `select.cellcom_sagemcom_fast5674_led_brightness` | LED brightness * |
 | `switch.cellcom_sagemcom_fast5674_led_dark_mode` | LED dark mode * |
@@ -70,11 +73,32 @@ Everything works locally, without any cloud.
 The router runs only one VPN type at a time: turning WireGuard on turns IPsec off, and vice versa.
 Bridge mode is intentionally status only: once enabled, the router is no longer reachable from Home Assistant.
 
-**Polling.** Status is read every 30 seconds without logging in. Connected devices, LED, VPN and traffic need a login, so they are read less often: every 5 minutes by default (configurable in the integration options, 60–3600 seconds).
+**Polling.** Status is read every 30 seconds without logging in. Connected devices, LAN ports, LED, VPN and traffic need a login, so they are read less often: every 5 minutes by default (configurable in the integration options, 60–3600 seconds).
 
 Wi-Fi switches have an `ssid` attribute with the current network name.
 
 The integration icon is built in (`brand/` folder) and is shown in Home Assistant 2026.3 and newer.
+
+## Ping action
+
+`cellcom_sagemcom_fast5674.ping` pings any host from the router over WAN and returns the result:
+
+```yaml
+action: cellcom_sagemcom_fast5674.ping
+data:
+  host: 1.1.1.1
+  count: 4
+response_variable: result
+# result: {host, average_ms, min_ms, max_ms, packet_loss_percent}
+```
+
+## Diagnostics
+
+Settings → Devices & services → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Download diagnostics**. Passwords, serial numbers, IP and MAC addresses and network names are removed from the file.
+
+## Languages
+
+English, Hebrew and Russian setup screens. Entity names and states are in English, the same as in the router's web interface.
 
 ## Installation via HACS
 

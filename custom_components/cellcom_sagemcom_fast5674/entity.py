@@ -54,8 +54,19 @@ class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
 class CellcomDetailEntity(CellcomEntity):
     """Entity fed by the slow (login) poll."""
 
-    def __init__(self, main: CellcomCoordinator, key: str, platform: str) -> None:
+    def __init__(
+        self,
+        main: CellcomCoordinator,
+        key: str,
+        platform: str,
+        translation_key: str | None = None,
+        placeholders: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(main.details, key, platform, main=main)
+        if translation_key:
+            self._attr_translation_key = translation_key
+        if placeholders:
+            self._attr_translation_placeholders = placeholders
 
     @property
     def _details(self) -> dict:
