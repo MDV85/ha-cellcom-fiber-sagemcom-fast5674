@@ -5,8 +5,8 @@
 <h1 align="center">Sagemcom F@st 5674</h1>
 
 <p align="center">
-  <b>Fiber router for Home Assistant</b><br>
-  <b>Оптоволоконный роутер для Home Assistant</b>
+  <b>Home Assistant integration for the fiber router</b><br>
+  <b>Интеграция Home Assistant для оптического роутера</b>
 </p>
 
 <p align="center">
@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  Optics, internet, Wi-Fi, speed test and reboot. Local, no cloud.<br>
-  Оптика, интернет, Wi-Fi, замер скорости и перезагрузка. Локально.
+  Optics, internet, Wi-Fi, speed test and reboot, locally and without the cloud.<br>
+  Оптика, интернет, Wi-Fi, замер скорости и перезагрузка, локально и без облака.
 </p>
 
 <p align="center">
