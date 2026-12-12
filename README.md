@@ -1,6 +1,6 @@
-# Cellcom Fiber (Sagemcom FAST5674) для Home Assistant
+# Cellcom Fiber for Sagemcom FAST5674 для Home Assistant
 
-Интеграция для роутера **Cellcom Fiber — Sagemcom FAST5674**: статус оптики, интернета, сам роутер и переключатели Wi-Fi.
+Интеграция **Cellcom Fiber for Sagemcom FAST5674**: статус оптики, интернета, сам роутер и переключатели Wi-Fi.
 Работает локально, без облака.
 
 [English below](#english)
@@ -73,21 +73,23 @@
 
 У переключателей Wi-Fi в атрибуте `ssid` — текущее имя сети.
 
+Значок интеграции встроен (папка `brand/`) и показывается в Home Assistant 2026.3 и новее.
+
 ## Установка через HACS
 
 1. HACS → ⋮ → **Пользовательские репозитории**.
 2. Ссылка: `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`, тип: **Интеграция** → «Добавить».
-3. Найдите **Cellcom Fiber (Sagemcom FAST5674)** → «Скачать».
+3. Найдите **Cellcom Fiber for Sagemcom FAST5674** → «Скачать».
 4. Перезапустите Home Assistant.
-5. Настройки → Устройства и службы → **+ Добавить интеграцию** → «Cellcom Fiber».
+5. Настройки → Устройства и службы → **+ Добавить интеграцию** → «Cellcom Fiber for Sagemcom FAST5674».
 6. Адрес роутера (обычно `10.100.102.1`), логин (обычно `home`) и пароль администратора.
 
 Интервал опроса меняется в «Параметрах» интеграции (по умолчанию 30 секунд).
 
 ## Полное удаление
 
-1. Настройки → Устройства и службы → Cellcom Fiber → ⋮ → **Удалить**.
-2. HACS → Cellcom Fiber → ⋮ → **Удалить**.
+1. Настройки → Устройства и службы → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Удалить**.
+2. HACS → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Удалить**.
 3. Перезапустите Home Assistant.
 
 Никаких строк в `configuration.yaml` интеграция не добавляет.
@@ -104,7 +106,7 @@
 
 ## English
 
-Local Home Assistant integration for the **Cellcom Fiber Sagemcom FAST5674** router.
+Local Home Assistant integration **Cellcom Fiber for Sagemcom FAST5674**.
 
 - Sensors (no login needed): optical status, Rx/Tx power, optical module temperature, WAN status, public IP, online duration, uptime, CPU, memory, NAT connections.
 - Binary sensors: optical link, internet.
@@ -114,5 +116,5 @@ Local Home Assistant integration for the **Cellcom Fiber Sagemcom FAST5674** rou
 - Created only if the firmware exposes them: WAN traffic totals, bridge mode (status only), LED brightness, LED dark mode, VPN WireGuard / IPsec switches, VPN client connected.
 - Pages that need a login are polled every 5 minutes by default (configurable in the integration options).
 
-Install via HACS as a custom repository (type: Integration), restart, then add **Cellcom Fiber** in *Settings → Devices & services*.
+Install via HACS as a custom repository (type: Integration), restart, then add **Cellcom Fiber for Sagemcom FAST5674** in *Settings → Devices & services*.
 Remove: delete the integration entry, then remove it in HACS and restart.

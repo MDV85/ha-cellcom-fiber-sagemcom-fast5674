@@ -1,4 +1,4 @@
-"""Cellcom Fiber (Sagemcom FAST5674) integration."""
+"""Cellcom Fiber for Sagemcom FAST5674 integration."""
 
 from __future__ import annotations
 

@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Cellcom Fiber (Sagemcom FAST5674)",
+        "title": "Cellcom Fiber for Sagemcom FAST5674",
         "description": "Введите адрес роутера Cellcom и логин администратора. Статусы работают и без входа, пароль нужен для переключателей Wi-Fi.",
         "data": {
           "host": "Адрес роутера",

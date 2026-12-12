@@ -1,4 +1,4 @@
-"""Constants for the Cellcom Fiber (Sagemcom FAST5674) integration."""
+"""Constants for the Cellcom Fiber for Sagemcom FAST5674 integration."""
 
 DOMAIN = "cellcom_sagemcom_fast5674"
 
