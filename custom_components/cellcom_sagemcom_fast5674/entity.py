@@ -33,7 +33,7 @@ class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
         host = entry.data.get("host")
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id or entry.entry_id)},
-            name="Sagemcom FAST5674",
+            name="Sagemcom F@ST5674",
             manufacturer=MANUFACTURER,
             model=info.get("productClass") or DEFAULT_MODEL,
             sw_version=info.get("softwareVersion") or opn.get("firmware"),
