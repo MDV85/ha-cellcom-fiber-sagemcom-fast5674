@@ -186,6 +186,33 @@ def _hosts_active(details: dict) -> list[dict] | None:
     return [h for h in hosts if isinstance(h, dict) and str(h.get("active")).lower() in ("true", "1")]
 
 
+def _is_wired(h: dict) -> bool:
+    return str(h.get("link", "")).lower().startswith("eth")
+
+
+def _is_guest(h: dict) -> bool:
+    """Guest Wi-Fi client: the router marks it on the L3 interface / type."""
+    for key in ("interface_l3", "interfaceType", "type", "ssid", "network"):
+        if "guest" in str(h.get(key, "")).lower():
+            return True
+    wifi = h.get("wireless") if isinstance(h.get("wireless"), dict) else {}
+    return "guest" in str(wifi.get("ssid", "")).lower() or bool(h.get("guest"))
+
+
+def _count(kind: str) -> Callable[[dict], int | None]:
+    def _fn(details: dict) -> int | None:
+        act = _hosts_active(details)
+        if act is None:
+            return None
+        if kind == "wired":
+            return sum(1 for h in act if _is_wired(h))
+        if kind == "guest":
+            return sum(1 for h in act if not _is_wired(h) and _is_guest(h))
+        return sum(1 for h in act if not _is_wired(h) and not _is_guest(h))
+
+    return _fn
+
+
 def _connected(details: dict) -> int | None:
     act = _hosts_active(details)
     return None if act is None else len(act)
@@ -219,7 +246,7 @@ def _host_entry(h: dict) -> dict[str, Any]:
 
 def _connected_attrs(details: dict) -> dict[str, Any]:
     act = _hosts_active(details) or []
-    wired = sum(1 for h in act if str(h.get("link", "")).lower().startswith("eth"))
+    wired = sum(1 for h in act if _is_wired(h))
     return {
         "wired": wired,
         "wireless": len(act) - wired,
@@ -334,6 +361,24 @@ DETAIL_SENSORS: tuple[CellcomDetailSensorDescription, ...] = (
 )
 
 DETAIL_SENSORS = DETAIL_SENSORS + (
+    CellcomDetailSensorDescription(
+        key="wired_clients",
+        icon="mdi:ethernet",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count("wired"),
+    ),
+    CellcomDetailSensorDescription(
+        key="main_wifi_clients",
+        icon="mdi:wifi",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count("main"),
+    ),
+    CellcomDetailSensorDescription(
+        key="guest_wifi_clients",
+        icon="mdi:wifi-star",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_count("guest"),
+    ),
     CellcomDetailSensorDescription(
         key="connection_type",
         icon="mdi:wan",

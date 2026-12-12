@@ -84,7 +84,7 @@
         "name": "Telephone Line"
       },
       "connected_devices": {
-        "name": "Connected Devices"
+        "name": "Total Clients"
       },
       "wan_download": {
         "name": "WAN Received"
@@ -118,6 +118,15 @@
       },
       "lan_ipv4": {
         "name": "LAN IPv4 Address"
+      },
+      "wired_clients": {
+        "name": "Total Wired Clients"
+      },
+      "main_wifi_clients": {
+        "name": "Total Main WiFi Clients"
+      },
+      "guest_wifi_clients": {
+        "name": "Total Guest WiFi Clients"
       }
     },
     "binary_sensor": {
