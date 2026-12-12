@@ -17,7 +17,7 @@ Everything works locally, without any cloud.
 | Public IPv4 Address | `203.0.113.10` |
 | IPv4 Online Duration / Uptime | `1 d 2 h` |
 | CPU Load / Memory Usage | `5 %` / `67 %` |
-| NAT Entries Used, IPv4 Status, Voice Line Status | diagnostic |
+| NAT Entries Used, IPv4 Status, Telephone Line | diagnostic |
 
 **Binary sensors:** Optical Link (fiber signal from the provider) and Internet Status (the router got internet from the provider).
 
@@ -44,7 +44,7 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_cpu_load` | CPU load, % |
 | `sensor.cellcom_sagemcom_fast5674_memory_usage` | Memory usage, % |
 | `sensor.cellcom_sagemcom_fast5674_nat_connections` | NAT entries in use |
-| `sensor.cellcom_sagemcom_fast5674_voice_line` | Voice line status (disabled by default) |
+| `sensor.cellcom_sagemcom_fast5674_voice_line` | Telephone line status (disabled by default) |
 | `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Wireless 2.4 GHz |
 | `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Wireless 5 GHz |
 | `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Wireless 2.4 GHz Guest |

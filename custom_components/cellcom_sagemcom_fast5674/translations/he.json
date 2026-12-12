@@ -81,7 +81,7 @@
         "name": "NAT Entries Used"
       },
       "voice_line": {
-        "name": "Voice Line Status"
+        "name": "Telephone Line"
       },
       "connected_devices": {
         "name": "Connected Devices"
