@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cellcom Fiber (Sagemcom FAST5674)",
+        "description": "Введите адрес роутера Cellcom и логин администратора. Статусы работают и без входа, пароль нужен для переключателей Wi-Fi.",
+        "data": {
+          "host": "Адрес роутера",
+          "username": "Логин",
+          "password": "Пароль"
+        }
+      },
+      "reconfigure": {
+        "title": "Изменить настройки подключения",
+        "data": {
+          "host": "Адрес роутера",
+          "username": "Логин",
+          "password": "Пароль"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Не удалось связаться с роутером. Проверьте адрес.",
+      "invalid_auth": "Неверный логин или пароль."
+    },
+    "abort": {
+      "already_configured": "Этот роутер уже добавлен.",
+      "reconfigure_successful": "Настройки обновлены."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Параметры",
+        "data": {
+          "scan_interval": "Интервал опроса статуса (секунды)",
+          "detail_interval": "Интервал опроса устройств / LED / VPN (секунды, с входом в роутер)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "optical_status": {
+        "name": "Оптика: статус"
+      },
+      "optical_rx_power": {
+        "name": "Оптика: сигнал Rx"
+      },
+      "optical_tx_power": {
+        "name": "Оптика: мощность Tx"
+      },
+      "optical_temperature": {
+        "name": "Оптика: температура модуля"
+      },
+      "optical_last_change": {
+        "name": "Оптика: последнее изменение"
+      },
+      "wan_status": {
+        "name": "Статус WAN"
+      },
+      "public_ip": {
+        "name": "Публичный IP"
+      },
+      "ipv4_status": {
+        "name": "Статус IPv4"
+      },
+      "online_duration": {
+        "name": "Время в сети"
+      },
+      "router_uptime": {
+        "name": "Аптайм роутера"
+      },
+      "cpu_load": {
+        "name": "Загрузка CPU"
+      },
+      "memory_usage": {
+        "name": "Память"
+      },
+      "nat_connections": {
+        "name": "Соединения NAT"
+      },
+      "voice_line": {
+        "name": "Телефонная линия"
+      },
+      "connected_devices": {
+        "name": "Подключённые устройства"
+      },
+      "wan_download": {
+        "name": "WAN загружено"
+      },
+      "wan_upload": {
+        "name": "WAN отдано"
+      },
+      "speedtest_download": {
+        "name": "Замер скорости: загрузка"
+      },
+      "speedtest_upload": {
+        "name": "Замер скорости: отдача"
+      },
+      "speedtest_last_run": {
+        "name": "Замер скорости: последний запуск"
+      },
+      "speedtest_ping": {
+        "name": "Замер скорости: пинг"
+      }
+    },
+    "binary_sensor": {
+      "optical_link": {
+        "name": "Оптическая линия"
+      },
+      "internet": {
+        "name": "Интернет"
+      },
+      "bridge_mode": {
+        "name": "Режим моста"
+      },
+      "vpn_client_connected": {
+        "name": "VPN-клиент подключён"
+      }
+    },
+    "switch": {
+      "wifi_2_4ghz": {
+        "name": "Wi-Fi 2.4 ГГц"
+      },
+      "wifi_5ghz": {
+        "name": "Wi-Fi 5 ГГц"
+      },
+      "guest_2_4ghz": {
+        "name": "Гостевой Wi-Fi 2.4 ГГц"
+      },
+      "guest_5ghz": {
+        "name": "Гостевой Wi-Fi 5 ГГц"
+      },
+      "led_dark_mode": {
+        "name": "Ночной режим индикаторов"
+      },
+      "vpn_wireguard": {
+        "name": "VPN WireGuard"
+      },
+      "vpn_ipsec": {
+        "name": "VPN IPsec"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Перезагрузка"
+      },
+      "speedtest": {
+        "name": "Запустить замер скорости"
+      }
+    },
+    "select": {
+      "led_brightness": {
+        "name": "Яркость индикаторов"
+      }
+    }
+  }
+}

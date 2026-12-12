@@ -1,0 +1,370 @@
+"""Sensors for the Cellcom FAST5674 router."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.components.sensor import (
+    RestoreSensor,
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import (
+    PERCENTAGE,
+    UnitOfDataRate,
+    UnitOfInformation,
+    SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+    EntityCategory,
+    UnitOfTemperature,
+    UnitOfTime,
+)
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+
+from homeassistant.util import dt as dt_util
+
+from .entity import CellcomDetailEntity, CellcomEntity
+
+
+def _num(value: Any) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _milli(value: Any, digits: int) -> float | None:
+    v = _num(value)
+    return None if v is None else round(v / 1000, digits)
+
+
+def _gpon(info: dict) -> dict:
+    return info.get("gpon") or {}
+
+
+def _memory(info: dict, _opn: dict) -> float | None:
+    total = _num(info.get("totalMemory"))
+    free = _num(info.get("freeMemory")) or 0
+    cached = _num(info.get("cachedMemory")) or 0
+    if not total:
+        return None
+    return round((total - free - cached) / total * 100)
+
+
+def _public_ip(info: dict, opn: dict) -> str | None:
+    ip = (info.get("publicIpv4Address") or opn.get("wan_ipv4") or "").strip()
+    return ip or None
+
+
+def _voice(_info: dict, opn: dict) -> str | None:
+    lines = (opn.get("voice") or {}).get("lines") or []
+    return lines[0].get("status") if lines else None
+
+
+@dataclass(frozen=True, kw_only=True)
+class CellcomSensorDescription(SensorEntityDescription):
+    """Describes a router sensor."""
+
+    value_fn: Callable[[dict, dict], Any]
+
+
+SENSORS: tuple[CellcomSensorDescription, ...] = (
+    CellcomSensorDescription(
+        key="optical_status",
+        icon="mdi:fiber-manual-record",
+        value_fn=lambda i, o: _gpon(i).get("status"),
+    ),
+    CellcomSensorDescription(
+        key="optical_rx_power",
+        icon="mdi:signal",
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda i, o: _milli(_gpon(i).get("opticalSignalLevel", o.get("optical_rx")), 2),
+    ),
+    CellcomSensorDescription(
+        key="optical_tx_power",
+        icon="mdi:signal",
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda i, o: _milli(_gpon(i).get("transmitOpticalLevel", o.get("optical_tx")), 2),
+    ),
+    CellcomSensorDescription(
+        key="optical_temperature",
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda i, o: _milli(o.get("optical_temp"), 1),
+    ),
+    CellcomSensorDescription(
+        key="optical_last_change",
+        icon="mdi:timer-sand",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_display_precision=1,
+        device_class=SensorDeviceClass.DURATION,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda i, o: _num(_gpon(i).get("lastChange")),
+    ),
+    CellcomSensorDescription(
+        key="wan_status",
+        icon="mdi:wan",
+        value_fn=lambda i, o: o.get("wan_status"),
+    ),
+    CellcomSensorDescription(
+        key="public_ip",
+        icon="mdi:ip-network",
+        value_fn=_public_ip,
+    ),
+    CellcomSensorDescription(
+        key="ipv4_status",
+        icon="mdi:web",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda i, o: i.get("ipv4Status"),
+    ),
+    CellcomSensorDescription(
+        key="online_duration",
+        icon="mdi:timer-outline",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_display_precision=1,
+        device_class=SensorDeviceClass.DURATION,
+        value_fn=lambda i, o: _num(i.get("onlineDuration")),
+    ),
+    CellcomSensorDescription(
+        key="router_uptime",
+        icon="mdi:clock-outline",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        suggested_unit_of_measurement=UnitOfTime.HOURS,
+        suggested_display_precision=1,
+        device_class=SensorDeviceClass.DURATION,
+        value_fn=lambda i, o: _num(i.get("uptimeSystem", o.get("uptime"))),
+    ),
+    CellcomSensorDescription(
+        key="cpu_load",
+        icon="mdi:cpu-64-bit",
+        suggested_display_precision=0,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda i, o: _num(i.get("cpuLoad")),
+    ),
+    CellcomSensorDescription(
+        key="memory_usage",
+        icon="mdi:memory",
+        suggested_display_precision=0,
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_memory,
+    ),
+    CellcomSensorDescription(
+        key="nat_connections",
+        icon="mdi:lan-connect",
+        suggested_display_precision=0,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda i, o: _num(i.get("natUsedEnteries")),
+    ),
+    CellcomSensorDescription(
+        key="voice_line",
+        icon="mdi:phone-classic",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=_voice,
+    ),
+)
+
+
+def _hosts_active(details: dict) -> list[dict] | None:
+    hosts = details.get("hosts")
+    if hosts is None:
+        return None
+    return [h for h in hosts if isinstance(h, dict) and str(h.get("active")).lower() in ("true", "1")]
+
+
+def _connected(details: dict) -> int | None:
+    act = _hosts_active(details)
+    return None if act is None else len(act)
+
+
+def _connected_attrs(details: dict) -> dict[str, Any]:
+    act = _hosts_active(details) or []
+    wired = sum(1 for h in act if str(h.get("link", "")).lower().startswith("eth"))
+    return {"wired": wired, "wireless": len(act) - wired}
+
+
+def _wan_bytes(direction: str) -> Callable[[dict], float | None]:
+    def _fn(details: dict) -> float | None:
+        stats = details.get("wan_stats") or {}
+        block = stats.get(direction)
+        if isinstance(block, dict):
+            block = block.get("bytes", block.get("Bytes"))
+        return _num(block)
+
+    return _fn
+
+
+@dataclass(frozen=True, kw_only=True)
+class CellcomDetailSensorDescription(SensorEntityDescription):
+    """Sensor fed by the login poll."""
+
+    value_fn: Callable[[dict], Any]
+    attrs_fn: Callable[[dict], dict[str, Any]] | None = None
+
+
+DETAIL_SENSORS: tuple[CellcomDetailSensorDescription, ...] = (
+    CellcomDetailSensorDescription(
+        key="connected_devices",
+        icon="mdi:devices",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=_connected,
+        attrs_fn=_connected_attrs,
+    ),
+    CellcomDetailSensorDescription(
+        key="wan_download",
+        icon="mdi:download-network",
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        suggested_display_precision=2,
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=_wan_bytes("rx"),
+    ),
+    CellcomDetailSensorDescription(
+        key="wan_upload",
+        icon="mdi:upload-network",
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIGABYTES,
+        suggested_display_precision=2,
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=_wan_bytes("tx"),
+    ),
+)
+
+SPEED_SENSORS: tuple[SensorEntityDescription, ...] = (
+    SensorEntityDescription(
+        key="speedtest_download",
+        icon="mdi:speedometer",
+        native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+    ),
+    SensorEntityDescription(
+        key="speedtest_upload",
+        icon="mdi:speedometer",
+        native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+    ),
+    SensorEntityDescription(
+        key="speedtest_ping",
+        icon="mdi:timer-outline",
+        native_unit_of_measurement=UnitOfTime.MILLISECONDS,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+    ),
+    SensorEntityDescription(
+        key="speedtest_last_run",
+        icon="mdi:clock-check-outline",
+        device_class=SensorDeviceClass.TIMESTAMP,
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant, entry, async_add_entities: AddEntitiesCallback
+) -> None:
+    coordinator = entry.runtime_data
+    entities: list[SensorEntity] = [CellcomSensor(coordinator, d) for d in SENSORS]
+    entities += [CellcomSpeedSensor(coordinator, d) for d in SPEED_SENSORS]
+    details = (coordinator.details.data or {}) if coordinator.details else {}
+    for d in DETAIL_SENSORS:
+        # connected devices always; the rest only when the router offers them
+        if d.key == "connected_devices" or d.value_fn(details) is not None:
+            entities.append(CellcomDetailSensor(coordinator, d))
+    async_add_entities(entities)
+
+
+class CellcomDetailSensor(CellcomDetailEntity, SensorEntity):
+    """Sensor from the login poll."""
+
+    entity_description: CellcomDetailSensorDescription
+
+    def __init__(self, main, description: CellcomDetailSensorDescription) -> None:
+        super().__init__(main, description.key, "sensor")
+        self.entity_description = description
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.native_value is not None
+
+    @property
+    def native_value(self) -> Any:
+        return self.entity_description.value_fn(self._details)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        fn = self.entity_description.attrs_fn
+        return fn(self._details) if fn else None
+
+
+class CellcomSpeedSensor(CellcomEntity, RestoreSensor):
+    """Result of the router's own speedtest (kept across restarts)."""
+
+    def __init__(self, coordinator, description: SensorEntityDescription) -> None:
+        super().__init__(coordinator, description.key, "sensor")
+        self.entity_description = description
+        self._field = description.key.removeprefix("speedtest_")
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if self._field in self.coordinator.speedtest:
+            return
+        last = await self.async_get_last_sensor_data()
+        if last is not None and last.native_value is not None:
+            value = last.native_value
+            if self._field == "last_run" and isinstance(value, str):
+                value = dt_util.parse_datetime(value)
+            self.coordinator.speedtest.setdefault(self._field, value)
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> Any:
+        return self.coordinator.speedtest.get(self._field)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self._field != "ping":
+            return None
+        st = self.coordinator.speedtest
+        return {
+            "host": "8.8.8.8",
+            "min_ms": st.get("ping_min"),
+            "max_ms": st.get("ping_max"),
+            "packet_loss_percent": st.get("ping_loss"),
+        }
+
+
+class CellcomSensor(CellcomEntity, SensorEntity):
+    """A router sensor."""
+
+    entity_description: CellcomSensorDescription
+
+    def __init__(self, coordinator, description: CellcomSensorDescription) -> None:
+        super().__init__(coordinator, description.key, "sensor")
+        self.entity_description = description
+
+    @property
+    def native_value(self) -> Any:
+        return self.entity_description.value_fn(self._info, self._open)

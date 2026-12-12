@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cellcom Fiber (Sagemcom FAST5674)",
+        "description": "Enter the address and admin login of the Cellcom router. Status sensors work without login; the password is needed for the Wi-Fi switches.",
+        "data": {
+          "host": "Router address",
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection settings",
+        "data": {
+          "host": "Router address",
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach the router. Check the address.",
+      "invalid_auth": "Wrong username or password."
+    },
+    "abort": {
+      "already_configured": "This router is already configured.",
+      "reconfigure_successful": "Settings updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "scan_interval": "Status polling interval (seconds)",
+          "detail_interval": "Devices / LED / VPN polling interval (seconds, needs login)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "optical_status": {
+        "name": "Optical status"
+      },
+      "optical_rx_power": {
+        "name": "Optical Rx power"
+      },
+      "optical_tx_power": {
+        "name": "Optical Tx power"
+      },
+      "optical_temperature": {
+        "name": "Optical module temperature"
+      },
+      "optical_last_change": {
+        "name": "Optical status last change"
+      },
+      "wan_status": {
+        "name": "WAN status"
+      },
+      "public_ip": {
+        "name": "Public IP"
+      },
+      "ipv4_status": {
+        "name": "IPv4 status"
+      },
+      "online_duration": {
+        "name": "Online duration"
+      },
+      "router_uptime": {
+        "name": "Router uptime"
+      },
+      "cpu_load": {
+        "name": "CPU load"
+      },
+      "memory_usage": {
+        "name": "Memory usage"
+      },
+      "nat_connections": {
+        "name": "NAT connections"
+      },
+      "voice_line": {
+        "name": "Voice line"
+      },
+      "connected_devices": {
+        "name": "Connected devices"
+      },
+      "wan_download": {
+        "name": "WAN downloaded"
+      },
+      "wan_upload": {
+        "name": "WAN uploaded"
+      },
+      "speedtest_download": {
+        "name": "Speedtest download"
+      },
+      "speedtest_upload": {
+        "name": "Speedtest upload"
+      },
+      "speedtest_last_run": {
+        "name": "Speedtest last run"
+      },
+      "speedtest_ping": {
+        "name": "Speedtest ping"
+      }
+    },
+    "binary_sensor": {
+      "optical_link": {
+        "name": "Optical link"
+      },
+      "internet": {
+        "name": "Internet"
+      },
+      "bridge_mode": {
+        "name": "Bridge mode"
+      },
+      "vpn_client_connected": {
+        "name": "VPN client connected"
+      }
+    },
+    "switch": {
+      "wifi_2_4ghz": {
+        "name": "Wi-Fi 2.4 GHz"
+      },
+      "wifi_5ghz": {
+        "name": "Wi-Fi 5 GHz"
+      },
+      "guest_2_4ghz": {
+        "name": "Guest Wi-Fi 2.4 GHz"
+      },
+      "guest_5ghz": {
+        "name": "Guest Wi-Fi 5 GHz"
+      },
+      "led_dark_mode": {
+        "name": "LED dark mode"
+      },
+      "vpn_wireguard": {
+        "name": "VPN WireGuard"
+      },
+      "vpn_ipsec": {
+        "name": "VPN IPsec"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Reboot"
+      },
+      "speedtest": {
+        "name": "Run speedtest"
+      }
+    },
+    "select": {
+      "led_brightness": {
+        "name": "LED brightness"
+      }
+    }
+  }
+}
