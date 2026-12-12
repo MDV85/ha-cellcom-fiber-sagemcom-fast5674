@@ -4,6 +4,8 @@ Home Assistant integration for the **Sagemcom FAST5674** fiber router supplied b
 It reads optical, WAN and router status, switches Wi-Fi networks, runs the router's built-in speed test and can reboot the router.
 Everything works locally, without any cloud.
 
+**Any provider:** the integration talks only to the router itself, so it works with any internet provider that supplies the Sagemcom FAST5674 with the same web interface. Tested on Cellcom. If your provider uses a different router address or username, just enter them during setup.
+
 ## Features
 
 **Sensors** (read from public router pages, no login needed):
