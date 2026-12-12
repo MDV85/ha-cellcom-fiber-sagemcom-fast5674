@@ -43,14 +43,7 @@
 - **Local only**, no cloud.
 - **Setup** in English, Hebrew and Russian.
 
-<div align="center">
-<table><tr><td align="center">
-<b>Providers</b><br>
-Any provider: the integration talks only to the router.<br>
-Tested on <b>Cellcom</b> (Israel).<br>
-Works for you elsewhere? Tell us in <a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues">Issues</a>.
-</td></tr></table>
-</div>
+<p align="center"><a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-providers.png" width="100%" alt="Providers"></a></p>
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-entities.png" height="42" alt="Entities"></h3>
 
@@ -106,12 +99,7 @@ Works for you elsewhere? Tell us in <a href="https://github.com/MDV85/ha-cellcom
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN server |
 | VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Client connected |
 
-<div align="center">
-<table><tr><td align="center">
-* Only if the router firmware provides it.<br>
-Speed test: about 500 MB down, 100 MB up.
-</td></tr></table>
-</div>
+<p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-note.png" width="100%" alt="\* Only if the router firmware provides it."></p>
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-hacs.png" height="42" alt="Installation via HACS"></h3>
 
@@ -128,12 +116,7 @@ Speed test: about 500 MB down, 100 MB up.
 3. Router address (Cellcom: `10.100.102.1`).
 4. Username (Cellcom: `home`) and password.
 
-<div align="center">
-<table><tr><td align="center">
-Polling intervals: integration options.<br>
-New router password? HA will ask for it.
-</td></tr></table>
-</div>
+<p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-setup.png" width="100%" alt="Setup notes"></p>
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-ping.png" height="42" alt="Ping action"></h3>
 
@@ -181,14 +164,7 @@ response_variable: result
 - **Только локально**, без облака.
 - **Настройка** на английском, иврите и русском.
 
-<div align="center">
-<table><tr><td align="center">
-<b>Провайдеры</b><br>
-Любой провайдер: интеграция говорит только с роутером.<br>
-Проверено на <b>Cellcom</b> (Израиль).<br>
-Работает у другого провайдера? Напишите в <a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues">Issues</a>.
-</td></tr></table>
-</div>
+<p align="center"><a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-providers.png" width="100%" alt="Providers"></a></p>
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-entities.png" height="42" alt="Объекты"></h3>
 
@@ -244,12 +220,7 @@ response_variable: result
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN-сервер |
 | VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Клиент подключён |
 
-<div align="center">
-<table><tr><td align="center">
-* Только если прошивка роутера это отдаёт.<br>
-Замер скорости: ~500 МБ загрузки, 100 МБ отдачи.
-</td></tr></table>
-</div>
+<p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-note.png" width="100%" alt="\* Только если прошивка роутера это отдаёт."></p>
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-hacs.png" height="42" alt="Установка через HACS"></h3>
 
@@ -266,12 +237,7 @@ response_variable: result
 3. Адрес роутера (Cellcom: `10.100.102.1`).
 4. Логин (Cellcom: `home`) и пароль.
 
-<div align="center">
-<table><tr><td align="center">
-Интервалы опроса: настройки интеграции.<br>
-Сменили пароль роутера? HA сам спросит новый.
-</td></tr></table>
-</div>
+<p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-setup.png" width="100%" alt="Setup notes"></p>
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-ping.png" height="42" alt="Действие Ping"></h3>
 
