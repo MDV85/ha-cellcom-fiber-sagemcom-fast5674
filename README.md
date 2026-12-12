@@ -16,8 +16,8 @@
 </p>
 
 <p align="center">
-  Optics, internet, Wi-Fi, speed test and reboot, locally and without the cloud.<br>
-  Оптика, интернет, Wi-Fi, замер скорости и перезагрузка, локально и без облака.
+  OPTICS, INTERNET, WI-FI, SPEED TEST AND REBOOT, LOCALLY AND WITHOUT THE CLOUD.<br>
+  ОПТИКА, ИНТЕРНЕТ, WI-FI, ЗАМЕР СКОРОСТИ И ПЕРЕЗАГРУЗКА, ЛОКАЛЬНО И БЕЗ ОБЛАКА.
 </p>
 
 <p align="center">
