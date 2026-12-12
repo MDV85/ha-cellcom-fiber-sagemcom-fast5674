@@ -16,6 +16,8 @@ from homeassistant.components.sensor import (
 from homeassistant.const import (
     PERCENTAGE,
     UnitOfDataRate,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
     UnitOfInformation,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
@@ -53,6 +55,27 @@ def _memory(info: dict, _opn: dict) -> float | None:
     if not total:
         return None
     return round((total - free - cached) / total * 100)
+
+
+QUALITY_LEVELS = ["excellent", "good", "weak", "critical"]
+
+
+def _rx_dbm(info: dict, opn: dict) -> float | None:
+    return _milli(_gpon(info).get("opticalSignalLevel", opn.get("optical_rx")), 2)
+
+
+def _quality(info: dict, opn: dict) -> str | None:
+    status = _gpon(info).get("status")
+    rx = _rx_dbm(info, opn)
+    if rx is None:
+        return None if status is None else ("critical" if status != "OPERATIONAL" else None)
+    if status not in (None, "OPERATIONAL") or rx > -8 or rx < -27:
+        return "critical"
+    if rx >= -20:
+        return "excellent"
+    if rx >= -24:
+        return "good"
+    return "weak"
 
 
 def _public_ip(info: dict, opn: dict) -> str | None:
@@ -93,6 +116,13 @@ SENSORS: tuple[CellcomSensorDescription, ...] = (
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda i, o: _milli(_gpon(i).get("transmitOpticalLevel", o.get("optical_tx")), 2),
+    ),
+    CellcomSensorDescription(
+        key="optical_signal_quality",
+        icon="mdi:signal-cellular-3",
+        device_class=SensorDeviceClass.ENUM,
+        options=QUALITY_LEVELS,
+        value_fn=_quality,
     ),
     CellcomSensorDescription(
         key="optical_temperature",
@@ -395,6 +425,43 @@ DETAIL_SENSORS = DETAIL_SENSORS + (
     ),
 )
 
+def _gpon_val(key: str, div: float, digits: int) -> Callable[[dict], float | None]:
+    def _fn(details: dict) -> float | None:
+        v = _num((details.get("gpon") or {}).get(key))
+        return None if v is None else round(v / div, digits)
+
+    return _fn
+
+
+DETAIL_SENSORS = DETAIL_SENSORS + (
+    CellcomDetailSensorDescription(
+        key="optical_voltage",
+        icon="mdi:flash-triangle-outline",
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        device_class=SensorDeviceClass.VOLTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_gpon_val("voltage", 1_000_000, 3),
+    ),
+    CellcomDetailSensorDescription(
+        key="optical_bias_current",
+        icon="mdi:current-dc",
+        native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+        device_class=SensorDeviceClass.CURRENT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=2,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=_gpon_val("bias_current", 1000, 3),
+    ),
+    CellcomDetailSensorDescription(
+        key="optical_vendor",
+        icon="mdi:factory",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda d: ((d.get("gpon") or {}).get("vendor") or None),
+    ),
+)
+
 RATE_KEYS = {"wan_download_rate": "wan_download", "wan_upload_rate": "wan_upload"}
 
 SPEED_SENSORS: tuple[SensorEntityDescription, ...] = (
@@ -546,6 +613,18 @@ class CellcomSpeedSensor(CellcomEntity, RestoreSensor):
 
 class CellcomSensor(CellcomEntity, SensorEntity):
     """A router sensor."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.key != "optical_signal_quality":
+            return None
+        return {
+            "rx_power_dbm": _rx_dbm(self._info, self._open),
+            "excellent": "-8 … -20 dBm",
+            "good": "-20 … -24 dBm",
+            "weak": "-24 … -27 dBm",
+            "critical": "below -27 dBm, above -8 dBm or no signal",
+        }
 
     entity_description: CellcomSensorDescription
 

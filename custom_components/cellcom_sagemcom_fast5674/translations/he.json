@@ -127,6 +127,24 @@
       },
       "guest_wifi_clients": {
         "name": "Total Guest WiFi Clients"
+      },
+      "optical_signal_quality": {
+        "name": "Optical Signal Quality",
+        "state": {
+          "excellent": "Excellent",
+          "good": "Good",
+          "weak": "Weak",
+          "critical": "Critical"
+        }
+      },
+      "optical_voltage": {
+        "name": "Optical Module Voltage"
+      },
+      "optical_bias_current": {
+        "name": "Optical Module Bias Current"
+      },
+      "optical_vendor": {
+        "name": "Optical Module Vendor"
       }
     },
     "binary_sensor": {

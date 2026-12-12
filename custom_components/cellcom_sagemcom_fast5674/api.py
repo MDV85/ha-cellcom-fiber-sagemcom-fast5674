@@ -339,6 +339,19 @@ class CellcomApi:
                 else None
             )
 
+            gpon = await self._auth_get("/api/v1/wan/gpon")
+            gpon = ((gpon or {}).get("wan") or {}).get("gpon")
+            # serial numbers and passwords on this page are not kept
+            out["gpon"] = (
+                {
+                    "voltage": gpon.get("voltage"),
+                    "bias_current": gpon.get("bias_current"),
+                    "vendor": gpon.get("vendor_name"),
+                }
+                if isinstance(gpon, dict)
+                else None
+            )
+
             stats = await self._auth_get("/api/v1/wan/ip/stats")
             stats = (((stats or {}).get("wan") or {}).get("ip") or {}).get("stats")
             out["wan_stats"] = stats if isinstance(stats, dict) else None

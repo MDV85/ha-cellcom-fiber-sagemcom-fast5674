@@ -35,6 +35,10 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | Optical module RX power, dBm |
 | `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | Optical module TX power, dBm |
 | `sensor.cellcom_sagemcom_fast5674_optical_temperature` | Optical module temperature, °C |
+| `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Optical signal quality: Excellent (−8…−20 dBm), Good (−20…−24), Weak (−24…−27), Critical (below −27, above −8 or no signal) |
+| `sensor.cellcom_sagemcom_fast5674_optical_voltage` | Optical module supply voltage, V * |
+| `sensor.cellcom_sagemcom_fast5674_optical_bias_current` | Optical module laser bias current, mA * |
+| `sensor.cellcom_sagemcom_fast5674_optical_vendor` | Optical module vendor * |
 | `sensor.cellcom_sagemcom_fast5674_optical_last_change` | Time since the optical status last changed |
 | `sensor.cellcom_sagemcom_fast5674_wan_status` | WAN status (`Up` / `Down`) |
 | `sensor.cellcom_sagemcom_fast5674_public_ip` | Public IPv4 address |
