@@ -21,7 +21,7 @@ Everything works locally, without any cloud.
 
 **Binary sensors:** Optical Link (fiber signal from the provider) and Internet Status (the router got internet from the provider).
 
-**Switches** (admin login required): Wireless 2.4 GHz, Wireless 5 GHz, Wireless 2.4 GHz Guest, Wireless 5 GHz Guest.
+**Switches** (admin login required): Main WiFi 2.4 GHz, Main WiFi 5 GHz, Guest WiFi 2.4 GHz, Guest WiFi 5 GHz.
 
 **Buttons:** Reboot and Speed Test (ping, download and upload, measured by the router itself).
 
@@ -45,10 +45,10 @@ Everything works locally, without any cloud.
 | `sensor.cellcom_sagemcom_fast5674_memory_usage` | Memory usage, % |
 | `sensor.cellcom_sagemcom_fast5674_nat_connections` | NAT entries in use |
 | `sensor.cellcom_sagemcom_fast5674_voice_line` | Telephone line status (disabled by default) |
-| `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Wireless 2.4 GHz |
-| `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Wireless 5 GHz |
-| `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Wireless 2.4 GHz Guest |
-| `switch.cellcom_sagemcom_fast5674_guest_5ghz` | Wireless 5 GHz Guest |
+| `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Main WiFi 2.4 GHz |
+| `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Main WiFi 5 GHz |
+| `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Guest WiFi 2.4 GHz |
+| `switch.cellcom_sagemcom_fast5674_guest_5ghz` | Guest WiFi 5 GHz |
 | `button.cellcom_sagemcom_fast5674_reboot` | Reboot the router (internet is down for 2–3 minutes) |
 | `button.cellcom_sagemcom_fast5674_speedtest` | Run the router's built-in tests: ping, download, upload |
 | `sensor.cellcom_sagemcom_fast5674_speedtest_download` | Speed test download, Mbit/s |

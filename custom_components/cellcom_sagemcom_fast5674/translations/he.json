@@ -153,28 +153,28 @@
     },
     "switch": {
       "wifi_2_4ghz": {
-        "name": "Wireless 2.4 GHz",
+        "name": "Main WiFi 2.4 GHz",
         "state": {
           "on": "On",
           "off": "Off"
         }
       },
       "wifi_5ghz": {
-        "name": "Wireless 5 GHz",
+        "name": "Main WiFi 5 GHz",
         "state": {
           "on": "On",
           "off": "Off"
         }
       },
       "guest_2_4ghz": {
-        "name": "Wireless 2.4 GHz Guest",
+        "name": "Guest WiFi 2.4 GHz",
         "state": {
           "on": "On",
           "off": "Off"
         }
       },
       "guest_5ghz": {
-        "name": "Wireless 5 GHz Guest",
+        "name": "Guest WiFi 5 GHz",
         "state": {
           "on": "On",
           "off": "Off"
