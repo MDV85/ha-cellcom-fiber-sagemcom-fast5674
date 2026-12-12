@@ -17,6 +17,13 @@
           "username": "שם משתמש",
           "password": "סיסמה"
         }
+      },
+      "reauth_confirm": {
+        "title": "נדרשת התחברות מחדש",
+        "description": "הנתב ({host}) דחה את הסיסמה השמורה. הזינו את הסיסמה החדשה.",
+        "data": {
+          "password": "סיסמה"
+        }
       }
     },
     "error": {
@@ -25,7 +32,8 @@
     },
     "abort": {
       "already_configured": "הנתב הזה כבר מוגדר.",
-      "reconfigure_successful": "ההגדרות עודכנו."
+      "reconfigure_successful": "ההגדרות עודכנו.",
+      "reauth_successful": "הסיסמה עודכנה."
     }
   },
   "options": {
@@ -145,6 +153,15 @@
       },
       "optical_vendor": {
         "name": "Optical Module Vendor"
+      },
+      "speedtest_status": {
+        "name": "Speed Test Status",
+        "state": {
+          "idle": "Idle",
+          "ping": "Running: Ping",
+          "download": "Running: Download",
+          "upload": "Running: Upload"
+        }
       }
     },
     "binary_sensor": {

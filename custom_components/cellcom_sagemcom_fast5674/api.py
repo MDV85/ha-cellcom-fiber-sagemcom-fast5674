@@ -436,15 +436,26 @@ class CellcomApi:
             return diag
         raise CellcomError(f"{direction} speedtest timed out")
 
-    async def run_speedtest(self) -> dict[str, float | None]:
-        """Run ping, download and upload test on the router itself."""
+    async def run_speedtest(self, progress=None) -> dict[str, float | None]:
+        """Run ping, download and upload test on the router itself.
+
+        progress: optional callable(stage) with stage ping / download / upload.
+        """
+
+        def _stage(name: str) -> None:
+            if progress:
+                progress(name)
+
         async with self._session_ctx():
+            _stage("ping")
             try:
                 result: dict[str, Any] = await self._ping()
             except CellcomError as err:
                 _LOGGER.warning("Ping failed: %s", err)
                 result = {"ping": None, "ping_min": None, "ping_max": None, "ping_loss": None}
+            _stage("download")
             down = await self._speed_direction("download")
+            _stage("upload")
             try:
                 up = await self._speed_direction("upload")
             except CellcomError as err:

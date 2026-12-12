@@ -17,6 +17,13 @@
           "username": "Логин",
           "password": "Пароль"
         }
+      },
+      "reauth_confirm": {
+        "title": "Нужно войти заново",
+        "description": "Роутер ({host}) не принял сохранённый пароль. Введите новый пароль.",
+        "data": {
+          "password": "Пароль"
+        }
       }
     },
     "error": {
@@ -25,7 +32,8 @@
     },
     "abort": {
       "already_configured": "Этот роутер уже добавлен.",
-      "reconfigure_successful": "Настройки обновлены."
+      "reconfigure_successful": "Настройки обновлены.",
+      "reauth_successful": "Пароль обновлён."
     }
   },
   "options": {
@@ -145,6 +153,15 @@
       },
       "optical_vendor": {
         "name": "Optical Module Vendor"
+      },
+      "speedtest_status": {
+        "name": "Speed Test Status",
+        "state": {
+          "idle": "Idle",
+          "ping": "Running: Ping",
+          "download": "Running: Download",
+          "upload": "Running: Upload"
+        }
       }
     },
     "binary_sensor": {

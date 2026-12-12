@@ -9,6 +9,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import CellcomApi, CellcomAuthError, CellcomError
@@ -38,6 +39,8 @@ class CellcomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.details: CellcomDetailCoordinator | None = None
         # last speedtest result (filled by the speedtest button)
         self.speedtest: dict[str, Any] = {}
+        # idle / ping / download / upload
+        self.speedtest_state: str = "idle"
 
     async def _async_update_data(self) -> dict[str, Any]:
         data: dict[str, Any] = {"open": {}, "info": {}}
@@ -114,6 +117,7 @@ class CellcomDetailCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._rates(data)
             return data
         except CellcomAuthError as err:
-            raise UpdateFailed(f"Router rejected the login: {err}") from err
+            # makes Home Assistant ask the user for the new password
+            raise ConfigEntryAuthFailed("Router rejected the login") from err
         except CellcomError as err:
             raise UpdateFailed(str(err)) from err

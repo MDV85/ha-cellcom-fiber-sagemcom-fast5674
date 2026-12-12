@@ -82,6 +82,7 @@ class CellcomWifiSwitch(CellcomEntity, SwitchEntity):
         try:
             await self.coordinator.api.set_wifi(self._band, enable)
         except CellcomAuthError as err:
+            self.coordinator.config_entry.async_start_reauth(self.hass)
             raise HomeAssistantError(
                 "Router rejected the login. Check username/password in the integration settings."
             ) from err

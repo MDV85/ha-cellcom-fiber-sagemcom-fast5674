@@ -41,6 +41,8 @@ class CellcomRebootButton(CellcomEntity, ButtonEntity):
         try:
             await self.coordinator.api.reboot()
         except CellcomError as err:
+            if isinstance(err, CellcomAuthError):
+                self.coordinator.config_entry.async_start_reauth(self.hass)
             raise _wrap(err) from err
 
 
@@ -57,12 +59,21 @@ class CellcomSpeedtestButton(CellcomEntity, ButtonEntity):
         if self._running:
             raise HomeAssistantError("Speedtest is already running")
         self._running = True
+
+        def _progress(stage: str) -> None:
+            self.coordinator.speedtest_state = stage
+            self.coordinator.async_update_listeners()
+
         try:
-            result = await self.coordinator.api.run_speedtest()
+            result = await self.coordinator.api.run_speedtest(_progress)
         except CellcomError as err:
+            if isinstance(err, CellcomAuthError):
+                self.coordinator.config_entry.async_start_reauth(self.hass)
             raise _wrap(err) from err
         finally:
             self._running = False
+            self.coordinator.speedtest_state = "idle"
+            self.coordinator.async_update_listeners()
         self.coordinator.speedtest.update(result)
         self.coordinator.speedtest["last_run"] = dt_util.utcnow()
         self.coordinator.async_update_listeners()

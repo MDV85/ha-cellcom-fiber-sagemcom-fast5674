@@ -503,6 +503,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     entities: list[SensorEntity] = [CellcomSensor(coordinator, d) for d in SENSORS]
     entities += [CellcomSpeedSensor(coordinator, d) for d in SPEED_SENSORS]
+    entities.append(CellcomSpeedtestStatus(coordinator))
     details = (coordinator.details.data or {}) if coordinator.details else {}
     by_key = {d.key: d for d in DETAIL_SENSORS}
     for d in DETAIL_SENSORS:
@@ -569,6 +570,25 @@ class CellcomLanSpeed(CellcomDetailEntity, SensorEntity):
         if str(port.get("status", "")).upper() != "UP":
             return 0
         return _num(port.get("speed"))
+
+
+class CellcomSpeedtestStatus(CellcomEntity, SensorEntity):
+    """What the speed test is doing right now."""
+
+    _attr_icon = "mdi:speedometer"
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["idle", "ping", "download", "upload"]
+
+    def __init__(self, coordinator) -> None:
+        super().__init__(coordinator, "speedtest_status", "sensor")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> str:
+        return self.coordinator.speedtest_state
 
 
 class CellcomSpeedSensor(CellcomEntity, RestoreSensor):
