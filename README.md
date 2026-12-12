@@ -1,120 +1,104 @@
-# Cellcom Fiber for Sagemcom FAST5674 для Home Assistant
+# Cellcom Fiber for Sagemcom FAST5674
 
-Интеграция **Cellcom Fiber for Sagemcom FAST5674**: статус оптики, интернета, сам роутер и переключатели Wi-Fi.
-Работает локально, без облака.
+Home Assistant integration for the **Sagemcom FAST5674** fiber router supplied by Cellcom (Israel).
+It reads optical, WAN and router status, switches Wi-Fi networks, runs the router's built-in speed test and can reboot the router.
+Everything works locally, without any cloud.
 
-[English below](#english)
+## Features
 
-## Что умеет
+**Sensors** (read from public router pages, no login needed):
 
-**Сенсоры** (работают без входа в роутер):
-
-| Сенсор | Пример |
+| Sensor | Example |
 |---|---|
-| Оптика: статус | `OPERATIONAL` |
-| Оптика: сигнал Rx / мощность Tx | `-22.22 dBm` / `3.54 dBm` |
-| Оптика: температура модуля | `36.9 °C` |
-| Статус WAN | `Up` |
-| Публичный IP | `203.0.113.10` |
-| Время в сети / аптайм роутера | `1 д 2 ч` |
-| Загрузка CPU / память | `5 %` / `67 %` |
-| Соединения NAT, статус IPv4, телефонная линия | диагностика |
+| Optical Link Status | `OPERATIONAL` |
+| Optical Module RX Power / TX Power | `-22.22 dBm` / `3.54 dBm` |
+| Optical Module Temperature | `36.9 °C` |
+| WAN Status | `Up` |
+| Public IPv4 Address | `203.0.113.10` |
+| IPv4 Online Duration / Uptime | `1 d 2 h` |
+| CPU Load / Memory Usage | `5 %` / `67 %` |
+| NAT Entries Used, IPv4 Status, Voice Line Status | diagnostic |
 
-**Бинарные сенсоры:** «Оптическая линия» (есть сигнал от Cellcom) и «Интернет» (роутер получил интернет от Cellcom).
+**Binary sensors:** Optical Link (fiber signal from the provider) and Internet Status (the router got internet from the provider).
 
-**Переключатели** (нужен логин администратора): Wi-Fi 2.4 ГГц, Wi-Fi 5 ГГц, гостевой Wi-Fi 2.4 / 5 ГГц.
+**Switches** (admin login required): 2.4GHz Wi-Fi, 5GHz Wi-Fi, 2.4GHz Guest, 5GHz Guest.
 
-## Объекты
+**Buttons:** Reboot and Speed Test (ping, download and upload, measured by the router itself).
 
-| Объект | Что показывает |
+## Entities
+
+| Entity | Description |
 |---|---|
-| `binary_sensor.cellcom_sagemcom_fast5674_optical_link` | Есть ли сигнал по оптике от Cellcom |
-| `binary_sensor.cellcom_sagemcom_fast5674_internet` | Получил ли роутер интернет от Cellcom |
-| `sensor.cellcom_sagemcom_fast5674_optical_status` | Статус оптики (`OPERATIONAL` и т. п.) |
-| `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | Сигнал оптики Rx, dBm |
-| `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | Мощность передачи Tx, dBm |
-| `sensor.cellcom_sagemcom_fast5674_optical_temperature` | Температура оптического модуля, °C |
-| `sensor.cellcom_sagemcom_fast5674_optical_last_change` | Сколько прошло с последнего изменения статуса оптики |
-| `sensor.cellcom_sagemcom_fast5674_wan_status` | Статус WAN (`Up` / `Down`) |
-| `sensor.cellcom_sagemcom_fast5674_public_ip` | Публичный IPv4 |
-| `sensor.cellcom_sagemcom_fast5674_ipv4_status` | Статус IPv4 |
-| `sensor.cellcom_sagemcom_fast5674_online_duration` | Время в сети |
-| `sensor.cellcom_sagemcom_fast5674_router_uptime` | Аптайм роутера |
-| `sensor.cellcom_sagemcom_fast5674_cpu_load` | Загрузка CPU, % |
-| `sensor.cellcom_sagemcom_fast5674_memory_usage` | Память, % |
-| `sensor.cellcom_sagemcom_fast5674_nat_connections` | Активные соединения NAT |
-| `sensor.cellcom_sagemcom_fast5674_voice_line` | Телефонная линия (по умолчанию выключен) |
-| `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Wi-Fi 2.4 ГГц |
-| `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Wi-Fi 5 ГГц |
-| `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Гостевой Wi-Fi 2.4 ГГц |
-| `switch.cellcom_sagemcom_fast5674_guest_5ghz` | Гостевой Wi-Fi 5 ГГц |
-| `button.cellcom_sagemcom_fast5674_reboot` | Перезагрузка роутера (интернет пропадёт на 2–3 минуты) |
-| `button.cellcom_sagemcom_fast5674_speedtest` | Замер встроенными тестами роутера: пинг, загрузка, отдача |
-| `sensor.cellcom_sagemcom_fast5674_speedtest_download` | Результат замера: загрузка, Мбит/с |
-| `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Результат замера: отдача, Мбит/с (`unknown`, если роутер вернул неверный результат) |
-| `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | Пинг от роутера до 8.8.8.8 через WAN, мс (в атрибутах: мин., макс., потери %) |
-| `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Время последнего замера |
-| `sensor.cellcom_sagemcom_fast5674_connected_devices` | Устройства, подключённые к роутеру Cellcom (в атрибутах: проводные / беспроводные) |
-| `sensor.cellcom_sagemcom_fast5674_wan_download` / `…_wan_upload` | Трафик WAN всего, ГБ * |
-| `binary_sensor.cellcom_sagemcom_fast5674_bridge_mode` | Режим моста, только статус * |
-| `select.cellcom_sagemcom_fast5674_led_brightness` | Яркость индикаторов * |
-| `switch.cellcom_sagemcom_fast5674_led_dark_mode` | Ночной режим индикаторов * |
-| `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | VPN-сервер WireGuard * |
-| `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN-сервер IPsec * |
-| `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Подключён ли клиент WireGuard * |
+| `binary_sensor.cellcom_sagemcom_fast5674_optical_link` | Fiber signal is present |
+| `binary_sensor.cellcom_sagemcom_fast5674_internet` | The router has internet from the provider |
+| `sensor.cellcom_sagemcom_fast5674_optical_status` | Optical link status (`OPERATIONAL`, etc.) |
+| `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | Optical module RX power, dBm |
+| `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | Optical module TX power, dBm |
+| `sensor.cellcom_sagemcom_fast5674_optical_temperature` | Optical module temperature, °C |
+| `sensor.cellcom_sagemcom_fast5674_optical_last_change` | Time since the optical status last changed |
+| `sensor.cellcom_sagemcom_fast5674_wan_status` | WAN status (`Up` / `Down`) |
+| `sensor.cellcom_sagemcom_fast5674_public_ip` | Public IPv4 address |
+| `sensor.cellcom_sagemcom_fast5674_ipv4_status` | IPv4 status |
+| `sensor.cellcom_sagemcom_fast5674_online_duration` | IPv4 online duration |
+| `sensor.cellcom_sagemcom_fast5674_router_uptime` | Router uptime |
+| `sensor.cellcom_sagemcom_fast5674_cpu_load` | CPU load, % |
+| `sensor.cellcom_sagemcom_fast5674_memory_usage` | Memory usage, % |
+| `sensor.cellcom_sagemcom_fast5674_nat_connections` | NAT entries in use |
+| `sensor.cellcom_sagemcom_fast5674_voice_line` | Voice line status (disabled by default) |
+| `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | 2.4GHz Wi-Fi |
+| `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | 5GHz Wi-Fi |
+| `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | 2.4GHz Guest Wi-Fi |
+| `switch.cellcom_sagemcom_fast5674_guest_5ghz` | 5GHz Guest Wi-Fi |
+| `button.cellcom_sagemcom_fast5674_reboot` | Reboot the router (internet is down for 2–3 minutes) |
+| `button.cellcom_sagemcom_fast5674_speedtest` | Run the router's built-in tests: ping, download, upload |
+| `sensor.cellcom_sagemcom_fast5674_speedtest_download` | Speed test download, Mbit/s |
+| `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Speed test upload, Mbit/s (`unknown` if the router returned an invalid result) |
+| `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | Ping from the router to 8.8.8.8 over WAN, ms (attributes: min, max, packet loss %) |
+| `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Time of the last speed test |
+| `sensor.cellcom_sagemcom_fast5674_connected_devices` | Devices connected to the router (attributes: wired / wireless) |
+| `sensor.cellcom_sagemcom_fast5674_wan_download` / `…_wan_upload` | WAN received / transmitted total, GB * |
+| `binary_sensor.cellcom_sagemcom_fast5674_bridge_mode` | Bridge mode, status only * |
+| `select.cellcom_sagemcom_fast5674_led_brightness` | LED brightness * |
+| `switch.cellcom_sagemcom_fast5674_led_dark_mode` | LED dark mode * |
+| `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | WireGuard VPN server * |
+| `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | IPsec VPN server * |
+| `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | A WireGuard client is connected * |
 
-\* Создаются только если прошивка роутера отдаёт эти данные. Если Cellcom их скрыл, объектов просто не будет.
+\* Created only if the router firmware exposes this data. If the provider has disabled it, the entity is simply not created.
 
-**Замер скорости** скачивает около 500 МБ и отправляет 100 МБ за раз. Не запускайте его по расписанию чаще, чем нужно.
-Роутер запускает только один тип VPN за раз: включение WireGuard выключает IPsec, и наоборот.
-Режим моста намеренно сделан без переключателя: после включения роутер перестаёт быть доступен для Home Assistant.
+**Speed test** downloads about 500 MB and uploads 100 MB per run. Do not schedule it more often than you need.
+The router runs only one VPN type at a time: turning WireGuard on turns IPsec off, and vice versa.
+Bridge mode is intentionally status only: once enabled, the router is no longer reachable from Home Assistant.
 
-**Опрос.** Статус читается каждые 30 секунд без входа в роутер. Устройства, LED, VPN и трафик требуют входа, поэтому читаются реже: раз в 5 минут (меняется в «Настройках» интеграции, от 60 до 3600 секунд).
+**Polling.** Status is read every 30 seconds without logging in. Connected devices, LED, VPN and traffic need a login, so they are read less often: every 5 minutes by default (configurable in the integration options, 60–3600 seconds).
 
-У переключателей Wi-Fi в атрибуте `ssid` — текущее имя сети.
+Wi-Fi switches have an `ssid` attribute with the current network name.
 
-Значок интеграции встроен (папка `brand/`) и показывается в Home Assistant 2026.3 и новее.
+The integration icon is built in (`brand/` folder) and is shown in Home Assistant 2026.3 and newer.
 
-## Установка через HACS
+## Installation via HACS
 
-1. HACS → ⋮ → **Пользовательские репозитории**.
-2. Ссылка: `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`, тип: **Интеграция** → «Добавить».
-3. Найдите **Cellcom Fiber for Sagemcom FAST5674** → «Скачать».
-4. Перезапустите Home Assistant.
-5. Настройки → Устройства и службы → **+ Добавить интеграцию** → «Cellcom Fiber for Sagemcom FAST5674».
-6. Адрес роутера (обычно `10.100.102.1`), логин (обычно `home`) и пароль администратора.
+1. HACS → ⋮ → **Custom repositories**.
+2. Repository: `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`, type: **Integration** → **Add**.
+3. Find **Cellcom Fiber for Sagemcom FAST5674** → **Download**.
+4. Restart Home Assistant.
+5. Settings → Devices & services → **+ Add integration** → **Cellcom Fiber for Sagemcom FAST5674**.
+6. Enter the router address (usually `10.100.102.1`), username (usually `home`) and admin password.
 
-Интервал опроса меняется в «Параметрах» интеграции (по умолчанию 30 секунд).
+Polling intervals can be changed in the integration options.
 
-## Полное удаление
+## Removal
 
-1. Настройки → Устройства и службы → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Удалить**.
-2. HACS → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Удалить**.
-3. Перезапустите Home Assistant.
+1. Settings → Devices & services → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Delete**.
+2. HACS → Cellcom Fiber for Sagemcom FAST5674 → ⋮ → **Remove**.
+3. Restart Home Assistant.
 
-Никаких строк в `configuration.yaml` интеграция не добавляет.
+The integration does not add anything to `configuration.yaml`.
 
-## Как это работает
+## How it works
 
-- Статусы читаются из открытых страниц роутера `/api/v1/open` и `/api/v1/ui/SimpleDeviceInfo` (так же их показывает страница входа роутера).
-- Для Wi-Fi, LED, VPN, перезагрузки и замера скорости интеграция входит в роутер так же, как его веб-интерфейс (SHA-512), делает одно действие и сразу выходит. Название сети и пароль Wi-Fi не меняются.
-- Опасных функций нет и не будет: сброс к заводским, прошивка, резервные копии, файрвол, проброс портов, параметры GPON.
+- Status is read from the router's public pages `/api/v1/open` and `/api/v1/ui/SimpleDeviceInfo` (the same data the router's login page shows).
+- For Wi-Fi, LED, VPN, reboot and speed test the integration logs in the same way as the router's web interface (SHA-512), performs one action and logs out right away. Wi-Fi names and passwords are never changed.
+- No dangerous functions are included, and none will be: factory reset, firmware upgrade, backup / restore, firewall, port forwarding, GPON settings.
 
-> Используйте на свой страх и риск. Интеграция не связана с Cellcom или Sagemcom.
-
----
-
-## English
-
-Local Home Assistant integration **Cellcom Fiber for Sagemcom FAST5674**.
-
-- Sensors (no login needed): optical status, Rx/Tx power, optical module temperature, WAN status, public IP, online duration, uptime, CPU, memory, NAT connections.
-- Binary sensors: optical link, internet.
-- Switches (admin login): Wi-Fi 2.4 GHz, Wi-Fi 5 GHz, guest Wi-Fi 2.4/5 GHz.
-- Buttons: reboot, built-in tests: ping (8.8.8.8 over WAN), download, upload. Results are kept across restarts; one run downloads about 500 MB and uploads 100 MB.
-- Connected devices count.
-- Created only if the firmware exposes them: WAN traffic totals, bridge mode (status only), LED brightness, LED dark mode, VPN WireGuard / IPsec switches, VPN client connected.
-- Pages that need a login are polled every 5 minutes by default (configurable in the integration options).
-
-Install via HACS as a custom repository (type: Integration), restart, then add **Cellcom Fiber for Sagemcom FAST5674** in *Settings → Devices & services*.
-Remove: delete the integration entry, then remove it in HACS and restart.
+> Use at your own risk. This integration is not affiliated with Cellcom or Sagemcom.

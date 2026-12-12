@@ -45,10 +45,10 @@
         "name": "Optical Link Status"
       },
       "optical_rx_power": {
-        "name": "Optical Module Rx Power"
+        "name": "Optical Module RX Power"
       },
       "optical_tx_power": {
-        "name": "Optical Module Tx Power"
+        "name": "Optical Module TX Power"
       },
       "optical_temperature": {
         "name": "Optical Module Temperature"
