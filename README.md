@@ -40,7 +40,7 @@
 - **Speed test** by the router: ping, download, upload.
 - **Reboot** button and a **ping** action.
 - **Local only**, no cloud.
-- **Setup** in English, Hebrew and Russian.
+- **Setup** in English and Russian.
 
 <p align="center"><a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-providers.png" width="100%" alt="Providers"></a></p>
 
@@ -161,7 +161,7 @@ response_variable: result
 - **Замер скорости** роутером: пинг, загрузка, отдача.
 - Кнопка **перезагрузки** и действие **ping**.
 - **Только локально**, без облака.
-- **Настройка** на английском, иврите и русском.
+- **Настройка** на английском и русском.
 
 <p align="center"><a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/issues"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-providers.png" width="100%" alt="Providers"></a></p>
 
