@@ -20,9 +20,7 @@ from .const import (
     DEFAULT_DETAIL_INTERVAL,
     MAX_DETAIL_INTERVAL,
     MIN_DETAIL_INTERVAL,
-    DEFAULT_HOST,
     DEFAULT_SCAN_INTERVAL,
-    DEFAULT_USERNAME,
     DOMAIN,
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
@@ -32,9 +30,12 @@ from .const import (
 def _schema(defaults: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
-            vol.Required(CONF_HOST, default=defaults.get(CONF_HOST, DEFAULT_HOST)): str,
+            # empty for a new router; prefilled only when reconfiguring
             vol.Required(
-                CONF_USERNAME, default=defaults.get(CONF_USERNAME, DEFAULT_USERNAME)
+                CONF_HOST, description={"suggested_value": defaults.get(CONF_HOST)}
+            ): str,
+            vol.Required(
+                CONF_USERNAME, description={"suggested_value": defaults.get(CONF_USERNAME)}
             ): str,
             vol.Required(CONF_PASSWORD, default=defaults.get(CONF_PASSWORD, "")): TextSelector(
                 TextSelectorConfig(type=TextSelectorType.PASSWORD)

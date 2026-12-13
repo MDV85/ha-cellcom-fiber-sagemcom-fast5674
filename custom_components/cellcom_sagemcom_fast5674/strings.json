@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Sagemcom F@st 5674",
-        "description": "Enter the address and admin login of the Cellcom router. Status sensors work without login; the password is needed for the Wi-Fi switches.",
+        "description": "Enter the router address, username and password. The address and username are usually on the sticker on the router. Status sensors work without a login; the password is needed for switches, the speed test and reboot.",
         "data": {
           "host": "Router address",
           "username": "Username",
