@@ -96,12 +96,14 @@
             "data": {
               "quality_excellent": "Excellent from",
               "quality_good": "Good from",
-              "quality_weak": "Weak from"
+              "quality_weak": "Weak from",
+              "quality_reset": "Reset to defaults"
             },
             "data_description": {
-              "quality_excellent": "RX power at or above this is Excellent.",
-              "quality_good": "At or above this is Good.",
-              "quality_weak": "At or above this is Weak, below is Critical."
+              "quality_excellent": "RX power at or above this is Excellent. Default −20.",
+              "quality_good": "At or above this is Good. Default −24.",
+              "quality_weak": "At or above this is Weak, below is Critical. Default −27.",
+              "quality_reset": "Turn on and confirm to restore −20 / −24 / −27."
             }
           }
         }

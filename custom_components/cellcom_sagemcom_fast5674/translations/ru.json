@@ -96,12 +96,14 @@
             "data": {
               "quality_excellent": "Excellent от",
               "quality_good": "Good от",
-              "quality_weak": "Weak от"
+              "quality_weak": "Weak от",
+              "quality_reset": "Сбросить по умолчанию"
             },
             "data_description": {
-              "quality_excellent": "RX не ниже этого значения — Excellent.",
-              "quality_good": "Не ниже этого — Good.",
-              "quality_weak": "Не ниже этого — Weak, ниже — Critical."
+              "quality_excellent": "RX не ниже этого значения — Excellent. По умолчанию −20.",
+              "quality_good": "Не ниже этого — Good. По умолчанию −24.",
+              "quality_weak": "Не ниже этого — Weak, ниже — Critical. По умолчанию −27.",
+              "quality_reset": "Включите и нажмите «Подтвердить», чтобы вернуть −20 / −24 / −27."
             }
           }
         }

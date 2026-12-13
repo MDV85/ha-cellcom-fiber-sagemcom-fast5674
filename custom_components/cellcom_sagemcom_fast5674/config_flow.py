@@ -163,6 +163,10 @@ class CellcomOptionsFlow(OptionsFlow):
             conn = {k: flat.pop(k) for k in (CONF_HOST, CONF_USERNAME, CONF_PASSWORD)}
             conn[CONF_HOST] = str(conn[CONF_HOST]).strip()
             flat[CONF_PING_HOST] = str(flat.get(CONF_PING_HOST) or DEFAULT_PING_HOST).strip()
+            if flat.pop("quality_reset", False):
+                flat[CONF_Q_EXCELLENT] = DEFAULT_Q_EXCELLENT
+                flat[CONF_Q_GOOD] = DEFAULT_Q_GOOD
+                flat[CONF_Q_WEAK] = DEFAULT_Q_WEAK
             if not (flat[CONF_Q_EXCELLENT] > flat[CONF_Q_GOOD] > flat[CONF_Q_WEAK]):
                 errors["base"] = "thresholds_order"
             if not errors and any(conn[k] != entry.data.get(k) for k in conn):
@@ -271,6 +275,7 @@ class CellcomOptionsFlow(OptionsFlow):
                             vol.Required(CONF_Q_EXCELLENT, default=v[CONF_Q_EXCELLENT]): _num(-25, -8, 0.5, "dBm"),
                             vol.Required(CONF_Q_GOOD, default=v[CONF_Q_GOOD]): _num(-28, -12, 0.5, "dBm"),
                             vol.Required(CONF_Q_WEAK, default=v[CONF_Q_WEAK]): _num(-32, -15, 0.5, "dBm"),
+                            vol.Optional("quality_reset", default=False): BooleanSelector(),
                         }
                     ),
                     {"collapsed": True},
