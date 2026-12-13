@@ -11,7 +11,14 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFl
 from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
+)
 
 from .api import CellcomApi, CellcomAuthError, CellcomError
 from .const import (
@@ -125,24 +132,67 @@ class CellcomConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class CellcomOptionsFlow(OptionsFlow):
-    """Polling interval option."""
+    """Login and polling intervals."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        entry = self.config_entry
+        errors: dict[str, str] = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
-        current = self.config_entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-        detail = self.config_entry.options.get(CONF_DETAIL_INTERVAL, DEFAULT_DETAIL_INTERVAL)
+            username = user_input.pop(CONF_USERNAME)
+            password = user_input.pop(CONF_PASSWORD)
+            if username != entry.data.get(CONF_USERNAME) or password != entry.data.get(
+                CONF_PASSWORD
+            ):
+                session = async_create_clientsession(
+                    self.hass, cookie_jar=aiohttp.DummyCookieJar()
+                )
+                api = CellcomApi(session, entry.data[CONF_HOST], username, password)
+                try:
+                    await api.test_login()
+                except CellcomAuthError:
+                    errors["base"] = "invalid_auth"
+                except CellcomError:
+                    errors["base"] = "cannot_connect"
+                if not errors:
+                    self.hass.config_entries.async_update_entry(
+                        entry,
+                        data={**entry.data, CONF_USERNAME: username, CONF_PASSWORD: password},
+                    )
+            if not errors:
+                return self.async_create_entry(data=user_input)
+            user_input[CONF_USERNAME] = username
+            user_input[CONF_PASSWORD] = password
+
+        values = user_input or {
+            CONF_USERNAME: entry.data.get(CONF_USERNAME, ""),
+            CONF_PASSWORD: entry.data.get(CONF_PASSWORD, ""),
+            CONF_SCAN_INTERVAL: entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL),
+            CONF_DETAIL_INTERVAL: entry.options.get(CONF_DETAIL_INTERVAL, DEFAULT_DETAIL_INTERVAL),
+        }
+
+        def _seconds(lo: int, hi: int, step: int) -> NumberSelector:
+            return NumberSelector(
+                NumberSelectorConfig(
+                    min=lo, max=hi, step=step, unit_of_measurement="s",
+                    mode=NumberSelectorMode.BOX,
+                )
+            )
+
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_SCAN_INTERVAL, default=current): vol.All(
-                        vol.Coerce(int), vol.Range(min=MIN_SCAN_INTERVAL, max=MAX_SCAN_INTERVAL)
+                    vol.Required(CONF_USERNAME, default=values[CONF_USERNAME]): TextSelector(),
+                    vol.Required(CONF_PASSWORD, default=values[CONF_PASSWORD]): TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD)
                     ),
-                    vol.Required(CONF_DETAIL_INTERVAL, default=detail): vol.All(
-                        vol.Coerce(int),
-                        vol.Range(min=MIN_DETAIL_INTERVAL, max=MAX_DETAIL_INTERVAL),
+                    vol.Required(CONF_SCAN_INTERVAL, default=values[CONF_SCAN_INTERVAL]): vol.All(
+                        _seconds(MIN_SCAN_INTERVAL, MAX_SCAN_INTERVAL, 5), vol.Coerce(int)
                     ),
+                    vol.Required(
+                        CONF_DETAIL_INTERVAL, default=values[CONF_DETAIL_INTERVAL]
+                    ): vol.All(_seconds(MIN_DETAIL_INTERVAL, MAX_DETAIL_INTERVAL, 30), vol.Coerce(int)),
                 }
             ),
+            errors=errors,
         )
