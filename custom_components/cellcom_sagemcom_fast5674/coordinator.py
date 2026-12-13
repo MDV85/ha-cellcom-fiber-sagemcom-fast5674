@@ -36,6 +36,7 @@ class CellcomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(seconds=interval),
         )
         self.api = api
+        self.opts: dict[str, Any] = dict(entry.options)
         self.details: CellcomDetailCoordinator | None = None
         # last speedtest result (filled by the speedtest button)
         self.speedtest: dict[str, Any] = {}
@@ -111,7 +112,12 @@ class CellcomDetailCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "tx": round((tx - prev[2]) * 8 / dt / 1_000_000, 2),
         }
 
+    paused: bool = False
+
     async def _async_update_data(self) -> dict[str, Any]:
+        if self.paused:
+            # login polling paused in the options: keep the last values
+            return self.data or {}
         try:
             data = await self.api.get_details()
             self._rates(data)

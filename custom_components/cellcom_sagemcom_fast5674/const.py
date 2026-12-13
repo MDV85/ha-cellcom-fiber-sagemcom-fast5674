@@ -4,6 +4,22 @@ DOMAIN = "cellcom_sagemcom_fast5674"
 
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_DETAIL_INTERVAL = "detail_interval"
+CONF_PING_HOST = "ping_host"
+CONF_UPLOAD_SIZE = "upload_size"
+CONF_SKIP_UPLOAD = "skip_upload"
+CONF_PAUSE_LOGIN = "pause_login"
+CONF_HIDE_PRIVATE = "hide_private"
+CONF_Q_EXCELLENT = "quality_excellent"
+CONF_Q_GOOD = "quality_good"
+CONF_Q_WEAK = "quality_weak"
+
+DEFAULT_PING_HOST = "8.8.8.8"
+UPLOAD_SIZES = ["25", "50", "100"]  # MB
+DEFAULT_UPLOAD_SIZE = "100"
+# optical RX thresholds, dBm: >= excellent, >= good, >= weak, below = critical
+DEFAULT_Q_EXCELLENT = -20.0
+DEFAULT_Q_GOOD = -24.0
+DEFAULT_Q_WEAK = -27.0
 
 DEFAULT_HOST = "10.100.102.1"
 DEFAULT_USERNAME = "home"

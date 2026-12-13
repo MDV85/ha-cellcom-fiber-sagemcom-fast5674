@@ -64,18 +64,27 @@ def _rx_dbm(info: dict, opn: dict) -> float | None:
     return _milli(_gpon(info).get("opticalSignalLevel", opn.get("optical_rx")), 2)
 
 
-def _quality(info: dict, opn: dict) -> str | None:
+def _quality(info: dict, opn: dict, th: tuple[float, float, float] = (-20.0, -24.0, -27.0)) -> str | None:
+    excellent, good, weak = th
     status = _gpon(info).get("status")
     rx = _rx_dbm(info, opn)
     if rx is None:
         return None if status is None else ("critical" if status != "OPERATIONAL" else None)
-    if status not in (None, "OPERATIONAL") or rx > -8 or rx < -27:
+    if status not in (None, "OPERATIONAL") or rx > -8 or rx < weak:
         return "critical"
-    if rx >= -20:
+    if rx >= excellent:
         return "excellent"
-    if rx >= -24:
+    if rx >= good:
         return "good"
     return "weak"
+
+
+def _thresholds(opts: dict) -> tuple[float, float, float]:
+    return (
+        float(opts.get("quality_excellent", -20.0)),
+        float(opts.get("quality_good", -24.0)),
+        float(opts.get("quality_weak", -27.0)),
+    )
 
 
 def _public_ip(info: dict, opn: dict) -> str | None:
@@ -274,13 +283,16 @@ def _host_entry(h: dict) -> dict[str, Any]:
     return entry
 
 
-def _connected_attrs(details: dict) -> dict[str, Any]:
+def _connected_attrs(details: dict, hide: bool = False) -> dict[str, Any]:
     act = _hosts_active(details) or []
     wired = sum(1 for h in act if _is_wired(h))
     return {
         "wired": wired,
         "wireless": len(act) - wired,
-        "devices": [_host_entry(h) for h in act],
+        "devices": [
+            {k: v for k, v in _host_entry(h).items() if not (hide and k in ("ip", "mac"))}
+            for h in act
+        ],
     }
 
 
@@ -537,7 +549,11 @@ class CellcomDetailSensor(CellcomDetailEntity, SensorEntity):
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
         fn = self.entity_description.attrs_fn
-        return fn(self._details) if fn else None
+        if fn is None:
+            return None
+        if fn is _connected_attrs:
+            return fn(self._details, bool(self._main.opts.get("hide_private")))
+        return fn(self._details)
 
 
 class CellcomLanSpeed(CellcomDetailEntity, SensorEntity):
@@ -638,12 +654,13 @@ class CellcomSensor(CellcomEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         if self.entity_description.key != "optical_signal_quality":
             return None
+        ex, gd, wk = _thresholds(self.coordinator.opts)
         return {
             "rx_power_dbm": _rx_dbm(self._info, self._open),
-            "excellent": "-8 … -20 dBm",
-            "good": "-20 … -24 dBm",
-            "weak": "-24 … -27 dBm",
-            "critical": "below -27 dBm, above -8 dBm or no signal",
+            "excellent": f"-8 … {ex:g} dBm",
+            "good": f"{ex:g} … {gd:g} dBm",
+            "weak": f"{gd:g} … {wk:g} dBm",
+            "critical": f"below {wk:g} dBm, above -8 dBm or no signal",
         }
 
     entity_description: CellcomSensorDescription
@@ -654,4 +671,6 @@ class CellcomSensor(CellcomEntity, SensorEntity):
 
     @property
     def native_value(self) -> Any:
+        if self.entity_description.key == "optical_signal_quality":
+            return _quality(self._info, self._open, _thresholds(self.coordinator.opts))
         return self.entity_description.value_fn(self._info, self._open)

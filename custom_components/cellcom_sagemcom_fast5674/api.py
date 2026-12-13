@@ -120,6 +120,10 @@ class CellcomApi:
         self._password = password
         self._cookies: dict[str, str] = {}
         self._lock = asyncio.Lock()
+        # speed test settings (from the integration options)
+        self.ping_host = PING_HOST
+        self.upload_bytes = UPLOAD_TEST_BYTES
+        self.skip_upload = False
 
     # ---------- helpers ----------
 
@@ -416,7 +420,7 @@ class CellcomApi:
             "ethernet_priority": str(cfg.get("ethernet_priority", 0)),
         }
         if direction == "upload":
-            body["test_file_length"] = str(UPLOAD_TEST_BYTES)
+            body["test_file_length"] = str(self.upload_bytes)
         await self._auth_put(path, body)
         loop = asyncio.get_running_loop()
         start = loop.time()
@@ -449,21 +453,22 @@ class CellcomApi:
         async with self._session_ctx():
             _stage("ping")
             try:
-                result: dict[str, Any] = await self._ping()
+                result: dict[str, Any] = await self._ping(self.ping_host)
             except CellcomError as err:
                 _LOGGER.warning("Ping failed: %s", err)
                 result = {"ping": None, "ping_min": None, "ping_max": None, "ping_loss": None}
             _stage("download")
             down = await self._speed_direction("download")
-            _stage("upload")
-            try:
-                up = await self._speed_direction("upload")
-            except CellcomError as err:
-                _LOGGER.warning("Upload speedtest failed: %s", err)
-                up = {}
+            up: dict[str, Any] = {}
+            if not self.skip_upload:
+                _stage("upload")
+                try:
+                    up = await self._speed_direction("upload")
+                except CellcomError as err:
+                    _LOGGER.warning("Upload speedtest failed: %s", err)
         result["download"] = parse_speed(down, "total_bytes_received")
         result["upload"] = parse_speed(up, "total_bytes_sent")
-        if result["upload"] is None:
+        if result["upload"] is None and not self.skip_upload:
             _LOGGER.warning(
                 "Router upload test gave no usable result: state=%s, bytes=%s, "
                 "rate=%s, bom=%s, eom=%s",

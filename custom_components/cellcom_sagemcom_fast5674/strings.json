@@ -41,23 +41,76 @@
       "init": {
         "title": "Settings",
         "description": "Lower intervals mean fresher data but more requests to the router.",
-        "data": {
-          "username": "Username",
-          "password": "Password",
-          "scan_interval": "Router status",
-          "detail_interval": "Clients, ports and traffic"
-        },
-        "data_description": {
-          "username": "Router web interface username.",
-          "password": "Router web interface password. Click the eye to show it.",
-          "scan_interval": "Optics, internet, CPU, memory. Read without logging in.",
-          "detail_interval": "Needs a router login, so it is read less often."
+        "sections": {
+          "connection": {
+            "name": "Connection",
+            "description": "Router address and web interface login.",
+            "data": {
+              "host": "Router address",
+              "username": "Username",
+              "password": "Password"
+            },
+            "data_description": {
+              "host": "Usually on the sticker on the router.",
+              "username": "Router web interface username.",
+              "password": "Click the eye to show it. A new login is checked before saving."
+            }
+          },
+          "polling": {
+            "name": "Polling",
+            "data": {
+              "scan_interval": "Router status",
+              "detail_interval": "Clients, ports and traffic",
+              "pause_login": "Pause router login"
+            },
+            "data_description": {
+              "scan_interval": "Optics, internet, CPU, memory. Read without logging in.",
+              "detail_interval": "Needs a router login, so it is read less often.",
+              "pause_login": "Stops polling that needs a login, e.g. while you use the router web interface. Status keeps updating."
+            }
+          },
+          "speedtest": {
+            "name": "Speed test",
+            "data": {
+              "ping_host": "Ping address",
+              "upload_size": "Upload test size",
+              "skip_upload": "Skip the upload test"
+            },
+            "data_description": {
+              "ping_host": "Used by the Speed Test button. Default 8.8.8.8.",
+              "upload_size": "Smaller saves traffic, larger is more accurate on fast lines.",
+              "skip_upload": "Measure only ping and download."
+            }
+          },
+          "privacy": {
+            "name": "Privacy",
+            "data": {
+              "hide_private": "Hide IP and MAC addresses"
+            },
+            "data_description": {
+              "hide_private": "The Total Clients device list keeps only names and connection type."
+            }
+          },
+          "optics": {
+            "name": "Optical signal quality",
+            "data": {
+              "quality_excellent": "Excellent from",
+              "quality_good": "Good from",
+              "quality_weak": "Weak from"
+            },
+            "data_description": {
+              "quality_excellent": "RX power at or above this is Excellent.",
+              "quality_good": "At or above this is Good.",
+              "quality_weak": "At or above this is Weak, below is Critical."
+            }
+          }
         }
       }
     },
     "error": {
       "invalid_auth": "Wrong username or password.",
-      "cannot_connect": "Cannot reach the router. Check the address."
+      "cannot_connect": "Cannot reach the router. Check the address.",
+      "thresholds_order": "The thresholds must go down: Excellent > Good > Weak."
     }
   },
   "entity": {
@@ -296,6 +349,15 @@
           "name": "Router",
           "description": "Which router to use (only needed if you have more than one)."
         }
+      }
+    }
+  },
+  "selector": {
+    "upload_size": {
+      "options": {
+        "25": "25 MB",
+        "50": "50 MB",
+        "100": "100 MB"
       }
     }
   }

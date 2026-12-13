@@ -21,6 +21,12 @@ from homeassistant.helpers.typing import ConfigType
 from .api import CellcomApi, CellcomError
 from .const import (
     DOMAIN,
+    CONF_PAUSE_LOGIN,
+    CONF_PING_HOST,
+    CONF_SKIP_UPLOAD,
+    CONF_UPLOAD_SIZE,
+    DEFAULT_PING_HOST,
+    DEFAULT_UPLOAD_SIZE,
     CONF_DETAIL_INTERVAL,
     CONF_SCAN_INTERVAL,
     DEFAULT_DETAIL_INTERVAL,
@@ -95,6 +101,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> b
         entry.data[CONF_USERNAME],
         entry.data[CONF_PASSWORD],
     )
+    opts = entry.options
+    api.ping_host = opts.get(CONF_PING_HOST) or DEFAULT_PING_HOST
+    api.upload_bytes = int(opts.get(CONF_UPLOAD_SIZE, DEFAULT_UPLOAD_SIZE)) * 1024 * 1024
+    api.skip_upload = bool(opts.get(CONF_SKIP_UPLOAD, False))
     interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     coordinator = CellcomCoordinator(hass, entry, api, interval)
     await coordinator.async_config_entry_first_refresh()
@@ -104,6 +114,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> b
         api,
         entry.options.get(CONF_DETAIL_INTERVAL, DEFAULT_DETAIL_INTERVAL),
     )
+    details.paused = bool(opts.get(CONF_PAUSE_LOGIN, False))
     # a failure here must not block the main sensors
     await details.async_refresh()
     coordinator.details = details
