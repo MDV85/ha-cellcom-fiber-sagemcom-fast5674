@@ -27,6 +27,8 @@ from .const import (
     CONF_PING_HOST,
     CONF_SKIP_UPLOAD,
     CONF_UPLOAD_ATTEMPTS,
+    CONF_DOWNLOAD_URL,
+    CONF_UPLOAD_URL,
     DEFAULT_UPLOAD_ATTEMPTS,
     CONF_UPLOAD_SIZE,
     DEFAULT_PING_HOST,
@@ -133,6 +135,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> b
     api.ping_host = opts.get(CONF_PING_HOST) or DEFAULT_PING_HOST
     api.upload_bytes = int(opts.get(CONF_UPLOAD_SIZE, DEFAULT_UPLOAD_SIZE)) * 1024 * 1024
     api.skip_upload = bool(opts.get(CONF_SKIP_UPLOAD, False))
+    api.download_url = str(opts.get(CONF_DOWNLOAD_URL, "") or "").strip()
+    api.upload_url = str(opts.get(CONF_UPLOAD_URL, "") or "").strip()
     api.upload_attempts = int(opts.get(CONF_UPLOAD_ATTEMPTS, DEFAULT_UPLOAD_ATTEMPTS))
     interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
     coordinator = CellcomCoordinator(hass, entry, api, interval)

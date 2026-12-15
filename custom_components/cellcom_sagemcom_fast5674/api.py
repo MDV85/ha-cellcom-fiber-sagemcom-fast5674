@@ -141,6 +141,8 @@ class CellcomApi:
         self.upload_bytes = UPLOAD_TEST_BYTES
         self.skip_upload = False
         self.upload_attempts = 4
+        self.download_url = ""
+        self.upload_url = ""
 
     # ---------- helpers ----------
 
@@ -426,6 +428,9 @@ class CellcomApi:
         key = f"{direction}_diagnostics"
         cfg = await self._auth_get(f"{path}_config")
         cfg = (cfg or {}).get(f"{direction}_config") or {}
+        custom = (self.upload_url if direction == "upload" else self.download_url).strip()
+        if custom:
+            cfg = {**cfg, "url": custom}
         if not cfg.get("url"):
             raise CellcomError(f"Router has no {direction} speedtest server")
         # remember the previous result: right after a new request some firmware

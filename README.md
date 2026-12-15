@@ -177,7 +177,7 @@ data:
 
 #### Speed test notes
 
-A failed direction keeps its last good value; the sensor then has `last_test_ok: false`. The Cellcom test server refuses about two uploads in three at random, so the upload test is tried up to 4 times (Settings → Speed test → *Upload test attempts*); a bad run takes about 10 s longer per failed try. The 7-day averages use the saved history.
+A failed direction keeps its last good value; the sensor then has `last_test_ok: false`. The Cellcom test server refuses about two uploads in three at random, so the upload test is tried up to 4 times (Settings → Speed test → *Upload test attempts*); you can also set your own download / upload test addresses there (the upload server must accept HTTP PUT); empty means the router's server. a bad run takes about 10 s longer per failed try. The 7-day averages use the saved history.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-remove.png" height="42" alt="Removal"></h3>
 
@@ -351,7 +351,7 @@ data:
 
 #### Про тест скорости
 
-Если одно из направлений не удалось, остаётся его последнее удачное значение, а у сенсора атрибут `last_test_ok: false`. Тестовый сервер Cellcom случайно отказывает примерно в двух тестах отдачи из трёх, поэтому тест пробуется до 4 раз (Настройки → Тест скорости → *Попыток теста отдачи*); каждая неудачная попытка добавляет около 10 с. Средние за 7 д. считаются по сохранённой истории.
+Если одно из направлений не удалось, остаётся его последнее удачное значение, а у сенсора атрибут `last_test_ok: false`. Тестовый сервер Cellcom случайно отказывает примерно в двух тестах отдачи из трёх, поэтому тест пробуется до 4 раз (Настройки → Тест скорости → *Попыток теста отдачи*); там же можно задать свои адреса тестов скачивания и отдачи (сервер отдачи должен принимать HTTP PUT); пусто = сервер роутера. каждая неудачная попытка добавляет около 10 с. Средние за 7 д. считаются по сохранённой истории.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-remove.png" height="42" alt="Удаление"></h3>
 

@@ -75,13 +75,17 @@
               "ping_host": "Ping address",
               "upload_size": "Upload test size",
               "skip_upload": "Skip the upload test",
-              "upload_attempts": "Upload test attempts"
+              "upload_attempts": "Upload test attempts",
+              "download_url": "Download test address",
+              "upload_url": "Upload test address"
             },
             "data_description": {
               "ping_host": "Used by the Speed Test button. Default 8.8.8.8.",
               "upload_size": "Smaller saves traffic, larger is more accurate on fast lines.",
               "skip_upload": "Measure only ping and download.",
-              "upload_attempts": "How many times to try the upload test when the test server refuses it. Each failed try adds about 10 s. Default 4."
+              "upload_attempts": "How many times to try the upload test when the test server refuses it. Each failed try adds about 10 s. Default 4.",
+              "download_url": "Own download test address (http://…). Empty = the server the router uses.",
+              "upload_url": "Own upload test address (http://…, must accept HTTP PUT). Empty = the router's server."
             }
           },
           "privacy": {

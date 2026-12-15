@@ -36,6 +36,8 @@ from .const import (
     CONF_Q_WEAK,
     CONF_SKIP_UPLOAD,
     CONF_UPLOAD_ATTEMPTS,
+    CONF_DOWNLOAD_URL,
+    CONF_UPLOAD_URL,
     DEFAULT_UPLOAD_ATTEMPTS,
     CONF_SPEEDTEST_EVERY,
     CONF_UPLOAD_SIZE,
@@ -207,6 +209,8 @@ class CellcomOptionsFlow(OptionsFlow):
                 CONF_UPLOAD_SIZE: o.get(CONF_UPLOAD_SIZE, DEFAULT_UPLOAD_SIZE),
                 CONF_SKIP_UPLOAD: o.get(CONF_SKIP_UPLOAD, False),
                 CONF_UPLOAD_ATTEMPTS: o.get(CONF_UPLOAD_ATTEMPTS, DEFAULT_UPLOAD_ATTEMPTS),
+                CONF_DOWNLOAD_URL: o.get(CONF_DOWNLOAD_URL, ""),
+                CONF_UPLOAD_URL: o.get(CONF_UPLOAD_URL, ""),
                 CONF_HIDE_PRIVATE: o.get(CONF_HIDE_PRIVATE, False),
                 CONF_NAMES_LANGUAGE: o.get(CONF_NAMES_LANGUAGE, "system"),
                 CONF_SPEEDTEST_EVERY: o.get(CONF_SPEEDTEST_EVERY, 0),
@@ -268,6 +272,8 @@ class CellcomOptionsFlow(OptionsFlow):
                                 )
                             ),
                             vol.Required(CONF_SKIP_UPLOAD, default=v[CONF_SKIP_UPLOAD]): BooleanSelector(),
+                            vol.Required(CONF_DOWNLOAD_URL, default=v[CONF_DOWNLOAD_URL]): TextSelector(),
+                            vol.Required(CONF_UPLOAD_URL, default=v[CONF_UPLOAD_URL]): TextSelector(),
                             vol.Required(CONF_UPLOAD_ATTEMPTS, default=v[CONF_UPLOAD_ATTEMPTS]): _int(
                                 _num(1, 8, 1, "")
                             ),
