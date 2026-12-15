@@ -12,6 +12,8 @@ CONF_HIDE_PRIVATE = "hide_private"
 CONF_Q_EXCELLENT = "quality_excellent"
 CONF_Q_GOOD = "quality_good"
 CONF_Q_WEAK = "quality_weak"
+CONF_SPEEDTEST_EVERY = "speedtest_every_hours"
+CONF_WATCHDOG = "watchdog_minutes"
 
 DEFAULT_PING_HOST = "8.8.8.8"
 UPLOAD_SIZES = ["25", "50", "100"]  # MB
@@ -46,3 +48,6 @@ VPN_TYPES = {
     "vpn_wireguard": "WIREGUARD",
     "vpn_ipsec": "IPSEC",
 }
+
+# the watchdog never reboots the router more often than this
+WATCHDOG_COOLDOWN = 6 * 3600

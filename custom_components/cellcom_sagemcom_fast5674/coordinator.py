@@ -38,6 +38,7 @@ class CellcomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.api = api
         self.opts: dict[str, Any] = dict(entry.options)
         self.details: CellcomDetailCoordinator | None = None
+        self.health: Any = None  # CellcomHealth, set in __init__.py
         # last speedtest result (filled by the speedtest button)
         self.speedtest: dict[str, Any] = {}
         # idle / ping / download / upload

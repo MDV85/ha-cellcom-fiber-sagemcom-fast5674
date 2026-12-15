@@ -16,3 +16,28 @@ ping:
       selector:
         config_entry:
           integration: cellcom_sagemcom_fast5674
+
+guest_wifi_timer:
+  fields:
+    band:
+      required: true
+      default: both
+      selector:
+        select:
+          options:
+            - "2.4"
+            - "5"
+            - both
+    minutes:
+      required: true
+      default: 120
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+          mode: box
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: cellcom_sagemcom_fast5674

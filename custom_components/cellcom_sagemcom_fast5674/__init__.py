@@ -33,6 +33,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
 )
 from .coordinator import CellcomCoordinator, CellcomDetailCoordinator
+from .health import CellcomHealth
 
 PLATFORMS = [
     Platform.SENSOR,
@@ -41,6 +42,7 @@ PLATFORMS = [
     Platform.BUTTON,
     Platform.SELECT,
     Platform.DEVICE_TRACKER,
+    Platform.EVENT,
 ]
 
 type CellcomConfigEntry = ConfigEntry[CellcomCoordinator]
@@ -51,6 +53,14 @@ PING_SCHEMA = vol.Schema(
     {
         vol.Required("host"): cv.string,
         vol.Optional("count", default=4): vol.All(vol.Coerce(int), vol.Range(min=1, max=10)),
+        vol.Optional("config_entry_id"): cv.string,
+    }
+)
+
+GUEST_SCHEMA = vol.Schema(
+    {
+        vol.Required("band", default="both"): vol.In(["2.4", "5", "both"]),
+        vol.Required("minutes", default=120): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440)),
         vol.Optional("config_entry_id"): cv.string,
     }
 )
@@ -81,6 +91,18 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             "packet_loss_percent": res.get("ping_loss"),
         }
 
+    async def _guest_timer(call: ServiceCall) -> None:
+        entries = list(hass.config_entries.async_loaded_entries(DOMAIN))
+        wanted = call.data.get("config_entry_id")
+        if wanted:
+            entries = [e for e in entries if e.entry_id == wanted]
+        if not entries:
+            raise ServiceValidationError("No loaded Cellcom router found")
+        await entries[0].runtime_data.health.async_guest_timer(
+            call.data["band"], call.data["minutes"]
+        )
+
+    hass.services.async_register(DOMAIN, "guest_wifi_timer", _guest_timer, schema=GUEST_SCHEMA)
     hass.services.async_register(
         DOMAIN, "ping", _ping, schema=PING_SCHEMA, supports_response=SupportsResponse.ONLY
     )
@@ -120,6 +142,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> b
     await details.async_refresh()
     coordinator.details = details
     entry.runtime_data = coordinator
+    health = CellcomHealth(hass, entry, coordinator)
+    await health.async_load()
+    coordinator.health = health
+    health.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True

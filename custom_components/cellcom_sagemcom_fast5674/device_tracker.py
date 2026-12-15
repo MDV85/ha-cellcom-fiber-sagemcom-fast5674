@@ -83,7 +83,6 @@ class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], ScannerEntity)
     """A client of the router (Wi-Fi or cable), home while the router sees it."""
 
     _attr_has_entity_name = False
-    _attr_entity_registry_enabled_default = True
 
     def __init__(
         self,
@@ -121,6 +120,11 @@ class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], ScannerEntity)
     def _handle_coordinator_update(self) -> None:
         self._refresh()
         super()._handle_coordinator_update()
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        # ScannerEntity disables unknown MACs by default; presence is the point here
+        return True
 
     @property
     def source_type(self) -> SourceType:

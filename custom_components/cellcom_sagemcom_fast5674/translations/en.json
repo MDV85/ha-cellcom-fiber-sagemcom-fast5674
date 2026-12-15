@@ -105,6 +105,17 @@
               "quality_weak": "At or above this is Weak, below is Critical. Default −27.",
               "quality_reset": "Turn on and confirm to restore −20 / −24 / −27."
             }
+          },
+          "automation": {
+            "name": "Automation",
+            "data": {
+              "speedtest_every_hours": "Scheduled speed test",
+              "watchdog_minutes": "Internet watchdog"
+            },
+            "data_description": {
+              "speedtest_every_hours": "Every N hours (0 = off). Each test downloads about 500 MB.",
+              "watchdog_minutes": "If there is no internet for N minutes while the optical link is fine, the router restarts itself (0 = off). At most once in 6 hours."
+            }
           }
         }
       }
@@ -230,6 +241,24 @@
           "download": "Running: Download",
           "upload": "Running: Upload"
         }
+      },
+      "last_outage": {
+        "name": "Last Internet Outage"
+      },
+      "outages_24h": {
+        "name": "Internet Outages (24 h)"
+      },
+      "internet_availability_30d": {
+        "name": "Internet Availability (30 d)"
+      },
+      "optical_rx_change_24h": {
+        "name": "Optical Signal Change (24 h)"
+      },
+      "speedtest_download_avg_7d": {
+        "name": "Speed Test Download (7 d average)"
+      },
+      "speedtest_upload_avg_7d": {
+        "name": "Speed Test Upload (7 d average)"
       }
     },
     "binary_sensor": {
@@ -332,6 +361,18 @@
       "led_brightness": {
         "name": "LED Brightness"
       }
+    },
+    "event": {
+      "new_device": {
+        "name": "New Device",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_device": "New device"
+            }
+          }
+        }
+      }
     }
   },
   "services": {
@@ -352,6 +393,24 @@
           "description": "Which router to use (only needed if you have more than one)."
         }
       }
+    },
+    "guest_wifi_timer": {
+      "name": "Guest Wi-Fi for a while",
+      "description": "Turns the guest network on and turns it off again after the given time.",
+      "fields": {
+        "band": {
+          "name": "Band",
+          "description": "2.4, 5 or both."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Turn off after this many minutes (1-1440)."
+        },
+        "config_entry_id": {
+          "name": "Router",
+          "description": "Only needed if you have several routers."
+        }
+      }
     }
   },
   "selector": {
@@ -361,6 +420,16 @@
         "50": "50 MB",
         "100": "100 MB"
       }
+    }
+  },
+  "issues": {
+    "optical_weak": {
+      "title": "Weak optical signal",
+      "description": "Optical signal: {quality}, RX {rx} dBm. Check the optical cable and connectors, or contact your provider."
+    },
+    "optical_drop": {
+      "title": "Optical signal is getting worse",
+      "description": "The signal dropped by {delta} dB in a day, RX is now {rx} dBm. A dirty connector or a damaged cable can cause this."
     }
   }
 }

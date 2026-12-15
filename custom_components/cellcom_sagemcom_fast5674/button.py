@@ -7,7 +7,6 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.util import dt as dt_util
 
 from .api import CellcomAuthError, CellcomError
 from .entity import CellcomEntity
@@ -53,27 +52,11 @@ class CellcomSpeedtestButton(CellcomEntity, ButtonEntity):
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "speedtest", "button")
-        self._running = False
 
     async def async_press(self) -> None:
-        if self._running:
-            raise HomeAssistantError("Speedtest is already running")
-        self._running = True
-
-        def _progress(stage: str) -> None:
-            self.coordinator.speedtest_state = stage
-            self.coordinator.async_update_listeners()
-
         try:
-            result = await self.coordinator.api.run_speedtest(_progress)
+            await self.coordinator.health.async_run_speedtest()
         except CellcomError as err:
             if isinstance(err, CellcomAuthError):
                 self.coordinator.config_entry.async_start_reauth(self.hass)
             raise _wrap(err) from err
-        finally:
-            self._running = False
-            self.coordinator.speedtest_state = "idle"
-            self.coordinator.async_update_listeners()
-        self.coordinator.speedtest.update(result)
-        self.coordinator.speedtest["last_run"] = dt_util.utcnow()
-        self.coordinator.async_update_listeners()

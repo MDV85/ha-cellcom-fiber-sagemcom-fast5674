@@ -516,6 +516,7 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [CellcomSensor(coordinator, d) for d in SENSORS]
     entities += [CellcomSpeedSensor(coordinator, d) for d in SPEED_SENSORS]
     entities.append(CellcomSpeedtestStatus(coordinator))
+    entities += [CellcomHealthSensor(coordinator, d) for d in HEALTH_SENSORS]
     details = (coordinator.details.data or {}) if coordinator.details else {}
     by_key = {d.key: d for d in DETAIL_SENSORS}
     for d in DETAIL_SENSORS:
@@ -636,9 +637,13 @@ class CellcomSpeedSensor(CellcomEntity, RestoreSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any] | None:
+        st = self.coordinator.speedtest
+        if self._field in ("download", "upload"):
+            ok = st.get(f"{self._field}_ok")
+            # False: the last test failed in this direction, the value is from an older one
+            return None if ok is None else {"last_test_ok": ok}
         if self._field != "ping":
             return None
-        st = self.coordinator.speedtest
         return {
             "host": "8.8.8.8",
             "min_ms": st.get("ping_min"),
@@ -674,3 +679,86 @@ class CellcomSensor(CellcomEntity, SensorEntity):
         if self.entity_description.key == "optical_signal_quality":
             return _quality(self._info, self._open, _thresholds(self.coordinator.opts))
         return self.entity_description.value_fn(self._info, self._open)
+
+
+@dataclass(frozen=True, kw_only=True)
+class CellcomHealthDescription(SensorEntityDescription):
+    """History-based sensor fed by CellcomHealth."""
+
+    value_fn: Callable[[Any], Any]
+    attrs_fn: Callable[[Any], dict[str, Any]] | None = None
+
+
+HEALTH_SENSORS: tuple[CellcomHealthDescription, ...] = (
+    CellcomHealthDescription(
+        key="last_outage",
+        icon="mdi:wifi-off",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+        value_fn=lambda h: h.last_outage()[0],
+        attrs_fn=lambda h: h.last_outage()[1],
+    ),
+    CellcomHealthDescription(
+        key="outages_24h",
+        icon="mdi:counter",
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda h: h.outages_24h()[0],
+        attrs_fn=lambda h: {"total_minutes": h.outages_24h()[1]},
+    ),
+    CellcomHealthDescription(
+        key="internet_availability_30d",
+        icon="mdi:percent-outline",
+        native_unit_of_measurement=PERCENTAGE,
+        suggested_display_precision=2,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda h: h.availability_30d(),
+    ),
+    CellcomHealthDescription(
+        key="optical_rx_change_24h",
+        icon="mdi:chart-line-variant",
+        native_unit_of_measurement="dB",
+        suggested_display_precision=1,
+        state_class=SensorStateClass.MEASUREMENT,
+        value_fn=lambda h: h.rx_change_24h(),
+    ),
+    CellcomHealthDescription(
+        key="speedtest_download_avg_7d",
+        icon="mdi:download-multiple",
+        device_class=SensorDeviceClass.DATA_RATE,
+        native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        suggested_display_precision=0,
+        value_fn=lambda h: h.speed_avg_7d(1),
+    ),
+    CellcomHealthDescription(
+        key="speedtest_upload_avg_7d",
+        icon="mdi:upload-multiple",
+        device_class=SensorDeviceClass.DATA_RATE,
+        native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+        suggested_display_precision=0,
+        value_fn=lambda h: h.speed_avg_7d(2),
+    ),
+)
+
+
+class CellcomHealthSensor(CellcomEntity, SensorEntity):
+    """Outage log, optical trend and speed averages."""
+
+    entity_description: CellcomHealthDescription
+
+    def __init__(self, coordinator, description: CellcomHealthDescription) -> None:
+        super().__init__(coordinator, description.key, "sensor")
+        self.entity_description = description
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> Any:
+        return self.entity_description.value_fn(self.coordinator.health)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        fn = self.entity_description.attrs_fn
+        return fn(self.coordinator.health) if fn else None

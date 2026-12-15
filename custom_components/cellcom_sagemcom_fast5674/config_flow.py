@@ -34,7 +34,9 @@ from .const import (
     CONF_Q_GOOD,
     CONF_Q_WEAK,
     CONF_SKIP_UPLOAD,
+    CONF_SPEEDTEST_EVERY,
     CONF_UPLOAD_SIZE,
+    CONF_WATCHDOG,
     DEFAULT_PING_HOST,
     DEFAULT_Q_EXCELLENT,
     DEFAULT_Q_GOOD,
@@ -202,6 +204,8 @@ class CellcomOptionsFlow(OptionsFlow):
                 CONF_UPLOAD_SIZE: o.get(CONF_UPLOAD_SIZE, DEFAULT_UPLOAD_SIZE),
                 CONF_SKIP_UPLOAD: o.get(CONF_SKIP_UPLOAD, False),
                 CONF_HIDE_PRIVATE: o.get(CONF_HIDE_PRIVATE, False),
+                CONF_SPEEDTEST_EVERY: o.get(CONF_SPEEDTEST_EVERY, 0),
+                CONF_WATCHDOG: o.get(CONF_WATCHDOG, 0),
                 CONF_Q_EXCELLENT: o.get(CONF_Q_EXCELLENT, DEFAULT_Q_EXCELLENT),
                 CONF_Q_GOOD: o.get(CONF_Q_GOOD, DEFAULT_Q_GOOD),
                 CONF_Q_WEAK: o.get(CONF_Q_WEAK, DEFAULT_Q_WEAK),
@@ -259,6 +263,19 @@ class CellcomOptionsFlow(OptionsFlow):
                                 )
                             ),
                             vol.Required(CONF_SKIP_UPLOAD, default=v[CONF_SKIP_UPLOAD]): BooleanSelector(),
+                        }
+                    ),
+                    {"collapsed": True},
+                ),
+                vol.Required("automation"): section(
+                    vol.Schema(
+                        {
+                            vol.Required(CONF_SPEEDTEST_EVERY, default=v[CONF_SPEEDTEST_EVERY]): _int(
+                                _num(0, 168, 1, "h")
+                            ),
+                            vol.Required(CONF_WATCHDOG, default=v[CONF_WATCHDOG]): _int(
+                                _num(0, 240, 5, "min")
+                            ),
                         }
                     ),
                     {"collapsed": True},
