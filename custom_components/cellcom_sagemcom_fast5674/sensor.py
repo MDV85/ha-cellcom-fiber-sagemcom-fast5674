@@ -861,6 +861,6 @@ class CellcomDurationText(CellcomEntity, SensorEntity):
         seconds = self._seconds
         if seconds is None:
             return None
-        english = self.coordinator.opts.get("names_language") == "english"
-        ru = not english and str(self.hass.config.language).startswith("ru")
-        return _duration_text(seconds, ru)
+        # the value follows the system language, like Home Assistant's own
+        # "102 ч 17 мин"; the names setting changes only the names
+        return _duration_text(seconds, str(self.hass.config.language).startswith("ru"))
