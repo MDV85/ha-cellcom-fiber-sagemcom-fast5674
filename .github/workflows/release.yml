@@ -1,7 +1,8 @@
 name: Release
 
-# Releases are published only on request: push a tag like v1.3.0
-# (or run this workflow by hand). Changing the version alone does nothing.
+# Releases are published only on request: open Actions -> Release -> Run workflow
+# (or push a tag like v1.4.1). The tag and notes come from manifest.json and
+# .github/release-notes/<version>.md. Changing the version alone does nothing.
 on:
   push:
     tags:
@@ -33,7 +34,7 @@ jobs:
           fi
           NOTES=".github/release-notes/${VERSION}.md"
           if [ -f "$NOTES" ]; then
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$NOTES"
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$NOTES"
           else
-            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
           fi
