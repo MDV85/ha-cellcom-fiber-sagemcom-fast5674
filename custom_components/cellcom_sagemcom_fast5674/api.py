@@ -7,8 +7,9 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 import json
 import logging
+import random
 from typing import Any
-from urllib.parse import unquote
+from urllib.parse import parse_qsl, unquote, urlencode, urlsplit, urlunsplit
 
 import aiohttp
 
@@ -51,6 +52,21 @@ def _parse_time(value: Any) -> datetime | None:
         return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except (TypeError, ValueError):
         return None
+
+
+def _fresh_url(url: str) -> str:
+    """Give the speedtest server a new cache-buster, like the router web page does.
+
+    The router keeps one ?x=<random> value in its config. The test server can
+    refuse a repeated value (ERROR_PASSWORDREQUESTFAILED), so every run sends a
+    new one.
+    """
+    parts = urlsplit(url)
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    if not any(k == "x" for k, _ in query):
+        return url
+    query = [(k, repr(random.random()) if k == "x" else v) for k, v in query]
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 def parse_speed(diag: dict[str, Any], bytes_key: str) -> float | None:
@@ -415,7 +431,7 @@ class CellcomApi:
         prev_sig = (prev.get("eom_time"), prev.get("bom_time"), str(prev.get("total_rate")))
         body = {
             "requested": "true",
-            "url": str(cfg["url"]),
+            "url": _fresh_url(str(cfg["url"])) if direction == "upload" else str(cfg["url"]),
             "dscp": str(cfg.get("dscp", 0)),
             "ethernet_priority": str(cfg.get("ethernet_priority", 0)),
         }
@@ -464,6 +480,11 @@ class CellcomApi:
                 _stage("upload")
                 try:
                     up = await self._speed_direction("upload")
+                    state = str(up.get("diagnostics_state", "")).upper()
+                    if state.startswith("ERROR"):
+                        _LOGGER.debug("Upload test returned %s, retrying once", state)
+                        await asyncio.sleep(2)
+                        up = await self._speed_direction("upload")
                 except CellcomError as err:
                     _LOGGER.warning("Upload speedtest failed: %s", err)
         result["download"] = parse_speed(down, "total_bytes_received")
