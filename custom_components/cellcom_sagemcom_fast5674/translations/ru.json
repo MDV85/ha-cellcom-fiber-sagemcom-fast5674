@@ -116,6 +116,15 @@
               "speedtest_every_hours": "Раз в N ч. (0 — выключено). Каждый тест загружает около 500 МБ.",
               "watchdog_minutes": "Если интернета нет дольше N мин., а оптика в порядке, роутер перезагрузится сам (0 — выключено). Не чаще раза в 6 ч."
             }
+          },
+          "interface": {
+            "name": "Язык названий",
+            "data": {
+              "names_language": "Названия сущностей"
+            },
+            "data_description": {
+              "names_language": "«Как в системе» берёт язык Home Assistant. «English» оставляет исходные английские названия. Меняются названия сущностей, значения их состояний остаются на языке системы."
+            }
           }
         }
       }
@@ -129,117 +138,117 @@
   "entity": {
     "sensor": {
       "optical_status": {
-        "name": "Optical Link Status"
+        "name": "Состояние оптической линии"
       },
       "optical_rx_power": {
-        "name": "Optical Module RX Power"
+        "name": "Мощность приёма оптики (RX)"
       },
       "optical_tx_power": {
-        "name": "Optical Module TX Power"
+        "name": "Мощность передачи оптики (TX)"
       },
       "optical_temperature": {
-        "name": "Optical Module Temperature"
+        "name": "Температура оптического модуля"
       },
       "optical_last_change": {
-        "name": "Optical Link Last Change"
+        "name": "Последнее изменение оптической линии"
       },
       "wan_status": {
-        "name": "WAN Status"
+        "name": "Состояние WAN"
       },
       "public_ip": {
-        "name": "Public IPv4 Address"
+        "name": "Внешний IP-адрес"
       },
       "ipv4_status": {
-        "name": "IPv4 Status"
+        "name": "Состояние IPv4"
       },
       "online_duration": {
-        "name": "IPv4 Online Duration"
+        "name": "Время онлайн (IPv4)"
       },
       "router_uptime": {
-        "name": "Uptime"
+        "name": "Время работы роутера"
       },
       "cpu_load": {
-        "name": "CPU Load"
+        "name": "Загрузка процессора"
       },
       "memory_usage": {
-        "name": "Memory Usage"
+        "name": "Использование памяти"
       },
       "nat_connections": {
-        "name": "NAT Entries Used"
+        "name": "Соединения NAT"
       },
       "voice_line": {
-        "name": "Telephone Line"
+        "name": "Телефонная линия"
       },
       "connected_devices": {
-        "name": "Total Clients"
+        "name": "Всего клиентов"
       },
       "wan_download": {
-        "name": "WAN Received"
+        "name": "WAN получено"
       },
       "wan_upload": {
-        "name": "WAN Transmitted"
+        "name": "WAN передано"
       },
       "speedtest_download": {
-        "name": "Speed Test Download"
+        "name": "Тест скорости: загрузка"
       },
       "speedtest_upload": {
-        "name": "Speed Test Upload"
+        "name": "Тест скорости: отдача"
       },
       "speedtest_ping": {
-        "name": "Speed Test Ping"
+        "name": "Тест скорости: пинг"
       },
       "speedtest_last_run": {
-        "name": "Speed Test Last Run"
+        "name": "Тест скорости: последний запуск"
       },
       "wan_download_rate": {
-        "name": "WAN Download Rate"
+        "name": "WAN скорость загрузки"
       },
       "wan_upload_rate": {
-        "name": "WAN Upload Rate"
+        "name": "WAN скорость отдачи"
       },
       "lan_speed": {
-        "name": "{port} Speed"
+        "name": "{port} скорость связи"
       },
       "connection_type": {
-        "name": "Connection Type"
+        "name": "Тип подключения"
       },
       "lan_ipv4": {
-        "name": "LAN IPv4 Address"
+        "name": "LAN IPv4-адрес"
       },
       "wired_clients": {
-        "name": "Total Wired Clients"
+        "name": "Клиентов по кабелю"
       },
       "main_wifi_clients": {
-        "name": "Total Main WiFi Clients"
+        "name": "Клиентов основного Wi-Fi"
       },
       "guest_wifi_clients": {
-        "name": "Total Guest WiFi Clients"
+        "name": "Клиентов гостевого Wi-Fi"
       },
       "optical_signal_quality": {
-        "name": "Optical Signal Quality",
+        "name": "Качество оптического сигнала",
         "state": {
-          "excellent": "Excellent",
-          "good": "Good",
-          "weak": "Weak",
-          "critical": "Critical"
+          "excellent": "Отличный",
+          "good": "Хороший",
+          "weak": "Слабый",
+          "critical": "Критический"
         }
       },
       "optical_voltage": {
-        "name": "Optical Module Voltage"
+        "name": "Напряжение оптического модуля"
       },
       "optical_bias_current": {
-        "name": "Optical Module Bias Current"
+        "name": "Ток смещения оптического модуля"
       },
       "optical_vendor": {
-        "name": "Optical Module Vendor"
+        "name": "Производитель оптического модуля"
       },
       "speedtest_status": {
-        "name": "Speed Test Status",
+        "name": "Тест скорости: состояние",
         "state": {
-          "idle": "Idle",
-          "ping": "Running: Ping",
-          "download": "Running: Download",
-          "upload": "Running: Upload"
+          "idle": "Ожидание",
+          "ping": "Идёт: пинг",
+          "download": "Идёт: загрузка",
+          "upload": "Идёт: отдача"
         }
       },
       "last_outage": {
@@ -275,103 +284,103 @@
     },
     "binary_sensor": {
       "optical_link": {
-        "name": "Optical Link",
+        "name": "Оптическая линия",
         "state": {
-          "on": "Connected",
-          "off": "Disconnected"
+          "on": "Подключено",
+          "off": "Отключено"
         }
       },
       "internet": {
-        "name": "Internet Status",
+        "name": "Интернет",
         "state": {
-          "on": "Connected",
-          "off": "Disconnected"
+          "on": "Подключено",
+          "off": "Отключено"
         }
       },
       "bridge_mode": {
-        "name": "Bridge Mode",
+        "name": "Режим моста",
         "state": {
-          "on": "Enabled",
-          "off": "Disabled"
+          "on": "Включён",
+          "off": "Выключен"
         }
       },
       "vpn_client_connected": {
-        "name": "VPN Client",
+        "name": "VPN-клиент",
         "state": {
-          "on": "Connected",
-          "off": "Disconnected"
+          "on": "Подключено",
+          "off": "Отключено"
         }
       },
       "lan_link": {
-        "name": "{port} Link",
+        "name": "{port} связь",
         "state": {
-          "on": "Connected",
-          "off": "Disconnected"
+          "on": "Подключено",
+          "off": "Отключено"
         }
       }
     },
     "switch": {
       "wifi_2_4ghz": {
-        "name": "Main WiFi 2.4 GHz",
+        "name": "Основной Wi-Fi 2.4 ГГц",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       },
       "wifi_5ghz": {
-        "name": "Main WiFi 5 GHz",
+        "name": "Основной Wi-Fi 5 ГГц",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       },
       "guest_2_4ghz": {
-        "name": "Guest WiFi 2.4 GHz",
+        "name": "Гостевой Wi-Fi 2.4 ГГц",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       },
       "guest_5ghz": {
-        "name": "Guest WiFi 5 GHz",
+        "name": "Гостевой Wi-Fi 5 ГГц",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       },
       "led_dark_mode": {
-        "name": "LED Dark Mode",
+        "name": "Ночной режим индикаторов",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       },
       "vpn_wireguard": {
         "name": "VPN WireGuard",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       },
       "vpn_ipsec": {
         "name": "VPN IPsec",
         "state": {
-          "on": "On",
-          "off": "Off"
+          "on": "Вкл.",
+          "off": "Выкл."
         }
       }
     },
     "button": {
       "reboot": {
-        "name": "Reboot"
+        "name": "Перезагрузка"
       },
       "speedtest": {
-        "name": "Speed Test"
+        "name": "Запустить тест скорости"
       }
     },
     "select": {
       "led_brightness": {
-        "name": "LED Brightness"
+        "name": "Яркость индикаторов"
       }
     },
     "event": {
@@ -431,6 +440,12 @@
         "25": "25 МБ",
         "50": "50 МБ",
         "100": "100 МБ"
+      }
+    },
+    "names_language": {
+      "options": {
+        "system": "Как в системе",
+        "english": "English"
       }
     }
   },

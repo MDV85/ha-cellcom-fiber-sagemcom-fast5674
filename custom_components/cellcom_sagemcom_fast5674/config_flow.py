@@ -28,6 +28,7 @@ from homeassistant.helpers.selector import (
 from .api import CellcomApi, CellcomAuthError, CellcomError
 from .const import (
     CONF_HIDE_PRIVATE,
+    CONF_NAMES_LANGUAGE,
     CONF_PAUSE_LOGIN,
     CONF_PING_HOST,
     CONF_Q_EXCELLENT,
@@ -204,6 +205,7 @@ class CellcomOptionsFlow(OptionsFlow):
                 CONF_UPLOAD_SIZE: o.get(CONF_UPLOAD_SIZE, DEFAULT_UPLOAD_SIZE),
                 CONF_SKIP_UPLOAD: o.get(CONF_SKIP_UPLOAD, False),
                 CONF_HIDE_PRIVATE: o.get(CONF_HIDE_PRIVATE, False),
+                CONF_NAMES_LANGUAGE: o.get(CONF_NAMES_LANGUAGE, "system"),
                 CONF_SPEEDTEST_EVERY: o.get(CONF_SPEEDTEST_EVERY, 0),
                 CONF_WATCHDOG: o.get(CONF_WATCHDOG, 0),
                 CONF_Q_EXCELLENT: o.get(CONF_Q_EXCELLENT, DEFAULT_Q_EXCELLENT),
@@ -275,6 +277,20 @@ class CellcomOptionsFlow(OptionsFlow):
                             ),
                             vol.Required(CONF_WATCHDOG, default=v[CONF_WATCHDOG]): _int(
                                 _num(0, 240, 5, "min")
+                            ),
+                        }
+                    ),
+                    {"collapsed": True},
+                ),
+                vol.Required("interface"): section(
+                    vol.Schema(
+                        {
+                            vol.Required(CONF_NAMES_LANGUAGE, default=v[CONF_NAMES_LANGUAGE]): SelectSelector(
+                                SelectSelectorConfig(
+                                    options=["system", "english"],
+                                    mode=SelectSelectorMode.LIST,
+                                    translation_key="names_language",
+                                )
                             ),
                         }
                     ),

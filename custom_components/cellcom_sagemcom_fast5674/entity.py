@@ -5,8 +5,24 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DEFAULT_MODEL, DOMAIN, MANUFACTURER
+import json
+from pathlib import Path
+
+from .const import CONF_NAMES_LANGUAGE, DEFAULT_MODEL, DOMAIN, MANUFACTURER
 from .coordinator import CellcomCoordinator
+
+
+def load_english_names() -> dict[str, dict[str, str]]:
+    """Original English entity names, platform -> translation key -> name.
+
+    Blocking file read: call it in an executor.
+    """
+    path = Path(__file__).parent / "translations" / "en.json"
+    items = json.loads(path.read_text(encoding="utf-8")).get("entity", {})
+    return {
+        plat: {key: val["name"] for key, val in ents.items() if "name" in val}
+        for plat, ents in items.items()
+    }
 
 
 class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
@@ -25,6 +41,7 @@ class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
         self._main = main or coordinator
         entry = coordinator.config_entry
         self._key = key
+        self._platform = platform
         self._attr_unique_id = f"{entry.unique_id or entry.entry_id}_{key}"
         self._attr_translation_key = key
         self.entity_id = f"{platform}.{DOMAIN}_{key}"
@@ -41,6 +58,18 @@ class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
             serial_number=info.get("serialNumber") or opn.get("serial"),
             configuration_url=f"http://{host}" if host else None,
         )
+        self._apply_english()
+
+    def _apply_english(self) -> None:
+        """Names in English when the settings ask for it, whatever the system language."""
+        if self._main.opts.get(CONF_NAMES_LANGUAGE) != "english":
+            return
+        names = getattr(self._main, "en_names", None) or {}
+        name = names.get(self._platform, {}).get(self._attr_translation_key)
+        if not name:
+            return
+        placeholders = getattr(self, "_attr_translation_placeholders", None) or {}
+        self._attr_name = name.format(**placeholders) if placeholders else name
 
     @property
     def _open(self) -> dict:
@@ -67,6 +96,7 @@ class CellcomDetailEntity(CellcomEntity):
             self._attr_translation_key = translation_key
         if placeholders:
             self._attr_translation_placeholders = placeholders
+        self._apply_english()
 
     @property
     def _details(self) -> dict:

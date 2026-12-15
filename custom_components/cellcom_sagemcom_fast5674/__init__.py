@@ -33,6 +33,7 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
 )
 from .coordinator import CellcomCoordinator, CellcomDetailCoordinator
+from .entity import load_english_names
 from .health import CellcomHealth
 
 PLATFORMS = [
@@ -145,6 +146,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> b
     health = CellcomHealth(hass, entry, coordinator)
     await health.async_load()
     coordinator.health = health
+    coordinator.en_names = await hass.async_add_executor_job(load_english_names)
     health.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_reload))

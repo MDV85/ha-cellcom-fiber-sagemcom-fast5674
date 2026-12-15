@@ -155,6 +155,8 @@ Settings → **Automation** (both off by default):
 - **Scheduled speed test:** every N hours. Each test downloads about 500 MB. Skipped while the internet is down.
 - **Internet watchdog:** if there is no internet for N minutes while the optical link is up, the router restarts itself and a notification appears. At most once in 6 hours.
 
+- **Language of names:** "System language" (default) shows entity names in the Home Assistant language, "English" keeps the original English names. Only names change; entity IDs never do.
+
 #### Guest Wi-Fi on a timer
 
 Turns the guest network on and off again by itself (survives a Home Assistant restart):
@@ -320,6 +322,8 @@ response_variable: result
 
 - **Тест скорости по расписанию:** раз в N ч. Каждый тест загружает около 500 МБ. Пока интернета нет, тест пропускается.
 - **Сторож интернета:** если интернета нет дольше N мин., а оптика в порядке, роутер перезагружается сам и появляется уведомление. Не чаще раза в 6 ч.
+
+- **Язык названий:** «Как в системе» (по умолчанию) показывает названия сущностей на языке Home Assistant, «English» оставляет исходные английские. Меняются только названия, ID сущностей не меняются.
 
 #### Гостевой Wi-Fi на время
 

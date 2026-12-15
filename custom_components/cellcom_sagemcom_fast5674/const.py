@@ -14,6 +14,7 @@ CONF_Q_GOOD = "quality_good"
 CONF_Q_WEAK = "quality_weak"
 CONF_SPEEDTEST_EVERY = "speedtest_every_hours"
 CONF_WATCHDOG = "watchdog_minutes"
+CONF_NAMES_LANGUAGE = "names_language"  # "system" | "english"
 
 DEFAULT_PING_HOST = "8.8.8.8"
 UPLOAD_SIZES = ["25", "50", "100"]  # MB

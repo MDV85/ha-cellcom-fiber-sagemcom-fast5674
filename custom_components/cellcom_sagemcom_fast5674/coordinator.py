@@ -39,6 +39,7 @@ class CellcomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.opts: dict[str, Any] = dict(entry.options)
         self.details: CellcomDetailCoordinator | None = None
         self.health: Any = None  # CellcomHealth, set in __init__.py
+        self.en_names: dict[str, dict[str, str]] = {}
         # last speedtest result (filled by the speedtest button)
         self.speedtest: dict[str, Any] = {}
         # idle / ping / download / upload

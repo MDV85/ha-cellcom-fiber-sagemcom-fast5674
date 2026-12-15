@@ -116,6 +116,15 @@
               "speedtest_every_hours": "Every N hours (0 = off). Each test downloads about 500 MB.",
               "watchdog_minutes": "If there is no internet for N minutes while the optical link is fine, the router restarts itself (0 = off). At most once in 6 hours."
             }
+          },
+          "interface": {
+            "name": "Language of names",
+            "data": {
+              "names_language": "Entity names"
+            },
+            "data_description": {
+              "names_language": "\"System language\" follows Home Assistant. \"English\" keeps the original English names. Only entity names change, state values stay in the system language."
+            }
           }
         }
       }
@@ -431,6 +440,12 @@
         "25": "25 MB",
         "50": "50 MB",
         "100": "100 MB"
+      }
+    },
+    "names_language": {
+      "options": {
+        "system": "System language",
+        "english": "English"
       }
     }
   },
