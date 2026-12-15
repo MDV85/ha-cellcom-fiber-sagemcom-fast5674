@@ -175,6 +175,10 @@ data:
 
 `event.cellcom_sagemcom_fast5674_new_device` fires once for a client the router has not seen before (name, connection, and IP / MAC unless hidden in Settings → Privacy). Devices present at the first start count as known.
 
+#### Router hiccups
+
+If one poll fails, the sensors keep their last values and become *unavailable* only after 3 failed polls in a row. While the values are old, they have the attribute `data_stale_since`.
+
 #### Speed test notes
 
 A failed direction keeps its last good value; the sensor then has `last_test_ok: false`. The Cellcom test server refuses about two uploads in three at random, so the upload test is tried up to 4 times (Settings → Speed test → *Upload test attempts*); you can also set your own download / upload test addresses there (the upload server must accept HTTP PUT); empty means the router's server. a bad run takes about 10 s longer per failed try. The 7-day averages use the saved history.
@@ -348,6 +352,10 @@ data:
 #### Событие нового устройства
 
 `event.cellcom_sagemcom_fast5674_new_device` срабатывает один раз для клиента, которого роутер раньше не видел (имя, подключение, а также IP и MAC, если не скрыты в Настройки → Приватность). Устройства, которые есть при первом запуске, считаются известными.
+
+#### Сбои роутера
+
+Если один опрос не удался, сенсоры сохраняют последние значения и становятся «недоступными» только после 3 неудачных опросов подряд. Пока значения старые, у них есть атрибут `data_stale_since`.
 
 #### Про тест скорости
 

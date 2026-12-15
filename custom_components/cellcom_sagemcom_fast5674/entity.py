@@ -71,6 +71,28 @@ class CellcomEntity(CoordinatorEntity[CellcomCoordinator]):
         placeholders = getattr(self, "_attr_translation_placeholders", None) or {}
         self._attr_name = name.format(**placeholders) if placeholders else name
 
+    def __init_subclass__(cls, **kwargs) -> None:
+        """Add the 'stale' marker to attributes that a subclass defines itself."""
+        super().__init_subclass__(**kwargs)
+        prop = cls.__dict__.get("extra_state_attributes")
+        if isinstance(prop, property) and prop.fget is not None:
+            fget = prop.fget
+
+            def merged(self, _fget=fget):
+                attrs = _fget(self)
+                stale = self._stale_attrs()
+                return {**(attrs or {}), **stale} if stale else attrs
+
+            cls.extra_state_attributes = property(merged)
+
+    def _stale_attrs(self) -> dict:
+        since = getattr(self.coordinator, "stale_since", None)
+        return {"data_stale_since": since.isoformat()} if since else {}
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        return self._stale_attrs() or None
+
     @property
     def _open(self) -> dict:
         return (self.coordinator.data or {}).get("open") or {}

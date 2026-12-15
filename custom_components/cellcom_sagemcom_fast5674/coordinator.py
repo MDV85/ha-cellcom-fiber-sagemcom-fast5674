@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 import logging
 import time
 from typing import Any
@@ -10,6 +10,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.util import dt as dt_util
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import CellcomApi, CellcomAuthError, CellcomError
@@ -17,8 +18,42 @@ from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
+# A failed poll keeps the last values for this many polls in a row; only after
+# that the entities become unavailable. A single missed answer of the router
+# (busy, rebooting a service, login refused once) then does not blank the cards.
+STALE_POLLS = 3
 
-class CellcomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+
+class _KeepLastMixin:
+    """Return the previous data for a few failed polls instead of failing at once."""
+
+    stale_since: datetime | None = None
+    _failed_polls: int = 0
+
+    def _poll_ok(self) -> None:
+        if self.stale_since is not None:
+            _LOGGER.info("Router answers again, values are fresh")
+        self.stale_since = None
+        self._failed_polls = 0
+
+    def _poll_failed(self, message: str) -> dict[str, Any]:
+        """Keep the last data, or raise UpdateFailed once the grace is used up."""
+        self._failed_polls += 1
+        if self.data and self._failed_polls <= STALE_POLLS:
+            if self.stale_since is None:
+                self.stale_since = dt_util.utcnow()
+                _LOGGER.warning(
+                    "%s. Keeping the last values; they become unavailable after %s more failed polls",
+                    message,
+                    STALE_POLLS - self._failed_polls + 1,
+                )
+            else:
+                _LOGGER.debug("%s (failed poll %s, still showing the last values)", message, self._failed_polls)
+            return self.data
+        raise UpdateFailed(message)
+
+
+class CellcomCoordinator(_KeepLastMixin, DataUpdateCoordinator[dict[str, Any]]):
     """Fetches /api/v1/open and /api/v1/ui/SimpleDeviceInfo."""
 
     def __init__(
@@ -57,11 +92,12 @@ class CellcomCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except CellcomError as err:
             errors.append(str(err))
         if not data["open"] and not data["info"]:
-            raise UpdateFailed("; ".join(errors) or "Router not reachable")
+            return self._poll_failed("; ".join(errors) or "Router not reachable")
+        self._poll_ok()
         return data
 
 
-class CellcomDetailCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+class CellcomDetailCoordinator(_KeepLastMixin, DataUpdateCoordinator[dict[str, Any]]):
     """Slow poll of pages that need a login (devices, LED, VPN, bridge mode).
 
     One login + logout per poll, so it runs much less often than the
@@ -149,9 +185,10 @@ class CellcomDetailCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data = await self.api.get_details()
             self._rates(data)
+            self._poll_ok()
             return data
         except CellcomAuthError as err:
             # makes Home Assistant ask the user for the new password
             raise ConfigEntryAuthFailed("Router rejected the login") from err
         except CellcomError as err:
-            raise UpdateFailed(str(err)) from err
+            return self._poll_failed(str(err))
