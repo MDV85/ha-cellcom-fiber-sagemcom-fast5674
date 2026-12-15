@@ -40,6 +40,7 @@ PLATFORMS = [
     Platform.SWITCH,
     Platform.BUTTON,
     Platform.SELECT,
+    Platform.DEVICE_TRACKER,
 ]
 
 type CellcomConfigEntry = ConfigEntry[CellcomCoordinator]
