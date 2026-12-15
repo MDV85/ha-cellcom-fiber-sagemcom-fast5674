@@ -259,6 +259,18 @@
       },
       "speedtest_upload_avg_7d": {
         "name": "Speed Test Upload (7 d average)"
+      },
+      "lan_received": {
+        "name": "{port} Traffic To Device"
+      },
+      "lan_sent": {
+        "name": "{port} Traffic From Device"
+      },
+      "lan_received_rate": {
+        "name": "{port} Speed To Device"
+      },
+      "lan_sent_rate": {
+        "name": "{port} Speed From Device"
       }
     },
     "binary_sensor": {

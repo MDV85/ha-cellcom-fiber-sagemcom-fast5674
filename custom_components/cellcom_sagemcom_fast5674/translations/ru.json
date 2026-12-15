@@ -259,6 +259,18 @@
       },
       "speedtest_upload_avg_7d": {
         "name": "Скорость отдачи, среднее за 7 д."
+      },
+      "lan_received": {
+        "name": "{port} трафик к устройству"
+      },
+      "lan_sent": {
+        "name": "{port} трафик от устройства"
+      },
+      "lan_received_rate": {
+        "name": "{port} скорость к устройству"
+      },
+      "lan_sent_rate": {
+        "name": "{port} скорость от устройства"
       }
     },
     "binary_sensor": {

@@ -83,9 +83,35 @@ class CellcomDetailCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self.api = api
         self._last_wan: tuple[float, float, float] | None = None  # time, rx, tx
+        self._last_lan: dict[str, tuple[float, float, float]] = {}
+
+    def _lan_rates(self, data: dict[str, Any]) -> None:
+        """Average throughput (Mbit/s) of every LAN port since the previous poll.
+
+        rx is what the port received from the device, tx what it sent to it.
+        """
+        data["lan_rate"] = {}
+        now = time.monotonic()
+        for port in data.get("lan_ports") or []:
+            alias = port.get("alias")
+            try:
+                rx, tx = float(port.get("rx_bytes")), float(port.get("tx_bytes"))
+            except (TypeError, ValueError):
+                continue
+            prev, self._last_lan[alias] = self._last_lan.get(alias), (now, rx, tx)
+            if prev is None:
+                continue
+            dt = now - prev[0]
+            if dt <= 0 or rx < prev[1] or tx < prev[2]:  # counter reset
+                continue
+            data["lan_rate"][alias] = {
+                "rx": round((rx - prev[1]) * 8 / dt / 1_000_000, 2),
+                "tx": round((tx - prev[2]) * 8 / dt / 1_000_000, 2),
+            }
 
     def _rates(self, data: dict[str, Any]) -> None:
         """Average WAN throughput (Mbit/s) since the previous poll."""
+        self._lan_rates(data)
         data["wan_rate"] = None
         stats = data.get("wan_stats") or {}
 

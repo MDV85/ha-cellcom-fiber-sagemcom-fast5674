@@ -527,6 +527,10 @@ async def async_setup_entry(
     for port in details.get("lan_ports") or []:
         if port.get("alias"):
             entities.append(CellcomLanSpeed(coordinator, port["alias"]))
+            if port.get("rx_bytes") is not None:
+                for direction in ("tx", "rx"):
+                    entities.append(CellcomLanTraffic(coordinator, port["alias"], direction, False))
+                    entities.append(CellcomLanTraffic(coordinator, port["alias"], direction, True))
     async_add_entities(entities)
 
 
@@ -762,3 +766,47 @@ class CellcomHealthSensor(CellcomEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any] | None:
         fn = self.entity_description.attrs_fn
         return fn(self.coordinator.health) if fn else None
+
+
+class CellcomLanTraffic(CellcomDetailEntity, SensorEntity):
+    """Traffic of one LAN port, from the device's point of view.
+
+    to_device: what the router sent out of the port (the device downloads);
+    from_device: what the port received (the device uploads).
+    """
+
+    def __init__(self, main, alias: str, direction: str, rate: bool) -> None:
+        name = ("received" if direction == "tx" else "sent") + ("_rate" if rate else "")
+        super().__init__(
+            main, f"{alias.lower()}_{name}", "sensor", f"lan_{name}", {"port": alias}
+        )
+        self._alias, self._dir, self._rate = alias, direction, rate
+        if rate:
+            self._attr_icon = "mdi:download-network" if direction == "tx" else "mdi:upload-network"
+            self._attr_native_unit_of_measurement = UnitOfDataRate.MEGABITS_PER_SECOND
+            self._attr_device_class = SensorDeviceClass.DATA_RATE
+            self._attr_state_class = SensorStateClass.MEASUREMENT
+            self._attr_suggested_display_precision = 1
+        else:
+            self._attr_icon = "mdi:download" if direction == "tx" else "mdi:upload"
+            self._attr_native_unit_of_measurement = UnitOfInformation.BYTES
+            self._attr_suggested_unit_of_measurement = UnitOfInformation.GIGABYTES
+            self._attr_device_class = SensorDeviceClass.DATA_SIZE
+            self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+            self._attr_suggested_display_precision = 2
+
+    def _port(self) -> dict | None:
+        return next(
+            (p for p in self._details.get("lan_ports") or [] if p.get("alias") == self._alias),
+            None,
+        )
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._port() is not None
+
+    @property
+    def native_value(self) -> float | None:
+        if self._rate:
+            return ((self._details.get("lan_rate") or {}).get(self._alias) or {}).get(self._dir)
+        return _num((self._port() or {}).get(f"{self._dir}_bytes"))

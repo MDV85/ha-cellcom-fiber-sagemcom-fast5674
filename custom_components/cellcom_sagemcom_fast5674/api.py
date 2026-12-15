@@ -331,6 +331,8 @@ class CellcomApi:
                         "status": str(i.get("status") or ""),
                         "speed": i.get("curbitrate"),
                         "enabled": _bool(i.get("enable")),
+                        "rx_bytes": (i.get("rx") or {}).get("bytes"),
+                        "tx_bytes": (i.get("tx") or {}).get("bytes"),
                     }
                     for i in ifaces
                     if isinstance(i, dict) and str(i.get("role", "LAN")).upper() == "LAN"
