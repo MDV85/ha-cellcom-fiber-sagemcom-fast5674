@@ -170,6 +170,8 @@ class CellcomOptionsFlow(OptionsFlow):
             conn = {k: flat.pop(k) for k in (CONF_HOST, CONF_USERNAME, CONF_PASSWORD)}
             conn[CONF_HOST] = str(conn[CONF_HOST]).strip()
             flat[CONF_PING_HOST] = str(flat.get(CONF_PING_HOST) or DEFAULT_PING_HOST).strip()
+            for key in (CONF_DOWNLOAD_URL, CONF_UPLOAD_URL):
+                flat[key] = str(flat.get(key) or "").strip()
             if flat.pop("quality_reset", False):
                 flat[CONF_Q_EXCELLENT] = DEFAULT_Q_EXCELLENT
                 flat[CONF_Q_GOOD] = DEFAULT_Q_GOOD
@@ -272,8 +274,16 @@ class CellcomOptionsFlow(OptionsFlow):
                                 )
                             ),
                             vol.Required(CONF_SKIP_UPLOAD, default=v[CONF_SKIP_UPLOAD]): BooleanSelector(),
-                            vol.Required(CONF_DOWNLOAD_URL, default=v[CONF_DOWNLOAD_URL]): TextSelector(),
-                            vol.Required(CONF_UPLOAD_URL, default=v[CONF_UPLOAD_URL]): TextSelector(),
+                            # optional: an empty required text field makes the form say
+                            # "not all required fields are filled"
+                            vol.Optional(
+                                CONF_DOWNLOAD_URL,
+                                description={"suggested_value": v[CONF_DOWNLOAD_URL]},
+                            ): TextSelector(),
+                            vol.Optional(
+                                CONF_UPLOAD_URL,
+                                description={"suggested_value": v[CONF_UPLOAD_URL]},
+                            ): TextSelector(),
                             vol.Required(CONF_UPLOAD_ATTEMPTS, default=v[CONF_UPLOAD_ATTEMPTS]): _int(
                                 _num(1, 8, 1, "")
                             ),
