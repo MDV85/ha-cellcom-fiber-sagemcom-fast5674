@@ -296,6 +296,11 @@ def _connected_attrs(details: dict, hide: bool = False) -> dict[str, Any]:
     }
 
 
+def _whole_if_100(value: float | None) -> float | int | None:
+    """100 without a decimal part: "100 %" instead of "100,00 %"."""
+    return 100 if value is not None and value >= 100 else value
+
+
 def _wan_bytes(direction: str) -> Callable[[dict], float | None]:
     def _fn(details: dict) -> float | None:
         stats = details.get("wan_stats") or {}
@@ -723,9 +728,9 @@ HEALTH_SENSORS: tuple[CellcomHealthDescription, ...] = (
         key="internet_availability_30d",
         icon="mdi:percent-outline",
         native_unit_of_measurement=PERCENTAGE,
-        suggested_display_precision=2,
+        # no fixed precision: exactly 100 shows as "100 %", otherwise 99,97 / 99,9
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda h: h.availability_30d(),
+        value_fn=lambda h: _whole_if_100(h.availability_30d()),
     ),
     CellcomHealthDescription(
         key="optical_rx_change_24h",
