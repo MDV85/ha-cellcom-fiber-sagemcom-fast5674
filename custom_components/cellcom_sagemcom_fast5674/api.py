@@ -140,6 +140,7 @@ class CellcomApi:
         self.ping_host = PING_HOST
         self.upload_bytes = UPLOAD_TEST_BYTES
         self.skip_upload = False
+        self.upload_attempts = 4
 
     # ---------- helpers ----------
 
@@ -480,15 +481,24 @@ class CellcomApi:
             up: dict[str, Any] = {}
             if not self.skip_upload:
                 _stage("upload")
-                try:
-                    up = await self._speed_direction("upload")
-                    state = str(up.get("diagnostics_state", "")).upper()
-                    if state.startswith("ERROR"):
-                        _LOGGER.debug("Upload test returned %s, retrying once", state)
-                        await asyncio.sleep(2)
+                # The Cellcom test server refuses about two uploads in three
+                # (ERROR_PASSWORDREQUESTFAILED), at random, whatever the request.
+                # Trying again is what works.
+                attempts = max(1, int(self.upload_attempts))
+                for attempt in range(1, attempts + 1):
+                    try:
                         up = await self._speed_direction("upload")
-                except CellcomError as err:
-                    _LOGGER.warning("Upload speedtest failed: %s", err)
+                    except CellcomError as err:
+                        _LOGGER.warning("Upload speedtest failed: %s", err)
+                        break
+                    state = str(up.get("diagnostics_state", "")).upper()
+                    if not state.startswith("ERROR") or attempt == attempts:
+                        break
+                    _LOGGER.debug(
+                        "Upload test returned %s (attempt %s of %s), trying again",
+                        state, attempt, attempts,
+                    )
+                    await asyncio.sleep(2)
         result["download"] = parse_speed(down, "total_bytes_received")
         result["upload"] = parse_speed(up, "total_bytes_sent")
         if result["upload"] is None and not self.skip_upload:
