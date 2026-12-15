@@ -39,6 +39,10 @@
 - **Switches:** main and guest Wi-Fi, 2.4 and 5 GHz.
 - **Speed test** by the router: ping, download, upload.
 - **Reboot** button and a **ping** action.
+- **Presence:** a device tracker for every client of the router.
+- **History:** internet outages and availability, optical signal trend (with a Repairs warning), speed test averages.
+- **Automation:** scheduled speed test, internet watchdog, guest Wi-Fi on a timer, a new-device event.
+- **LAN port traffic:** totals and speed per port.
 - **Local only**, no cloud.
 - **Setup** in English and Russian.
 
@@ -97,6 +101,17 @@
 | VPN WireGuard * | `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | VPN server |
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN server |
 | VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Client connected |
+| Device trackers | `device_tracker.<client name>` | Presence of every client (Wi-Fi and cable) |
+| Last Internet Outage | `sensor.cellcom_sagemcom_fast5674_last_outage` | Minutes, with `history` |
+| Internet Outages (24 h) | `sensor.cellcom_sagemcom_fast5674_outages_24h` | Count |
+| Internet Availability (30 d) | `sensor.cellcom_sagemcom_fast5674_internet_availability_30d` | % |
+| Optical Signal Change (24 h) | `sensor.cellcom_sagemcom_fast5674_optical_rx_change_24h` | dB, after 12 h of data |
+| Speed Test Download (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_download_avg_7d` | Mbit/s |
+| Speed Test Upload (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_upload_avg_7d` | Mbit/s |
+| New Device | `event.cellcom_sagemcom_fast5674_new_device` | Fires for a client never seen before |
+| LAN1 Traffic To Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received` | Total, GB (also LAN2–5) |
+| LAN1 Traffic From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_sent` | Total, GB |
+| LAN1 Speed To / From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received_rate` / `_lan1_sent_rate` | Mbit/s, average per poll |
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-note.png" width="100%" alt="\* Only if the router firmware provides it."></p>
 
@@ -129,6 +144,36 @@ data:
 response_variable: result
 ```
 
+#### Device trackers
+
+Every client the router sees gets a `device_tracker`. A client is **home** while the router lists it and goes **not home** only after two polls in a row without it, so a short gap does not flip it. Clients are polled with the login poll (Settings → Polling → *Clients, ports and traffic*, 5 minutes by default; lower it for faster presence).
+
+#### Automation settings
+
+Settings → **Automation** (both off by default):
+
+- **Scheduled speed test:** every N hours. Each test downloads about 500 MB. Skipped while the internet is down.
+- **Internet watchdog:** if there is no internet for N minutes while the optical link is up, the router restarts itself and a notification appears. At most once in 6 hours.
+
+#### Guest Wi-Fi on a timer
+
+Turns the guest network on and off again by itself (survives a Home Assistant restart):
+
+```yaml
+action: cellcom_sagemcom_fast5674.guest_wifi_timer
+data:
+  band: both   # "2.4", "5" or both
+  minutes: 120
+```
+
+#### New device event
+
+`event.cellcom_sagemcom_fast5674_new_device` fires once for a client the router has not seen before (name, connection, and IP / MAC unless hidden in Settings → Privacy). Devices present at the first start count as known.
+
+#### Speed test notes
+
+A failed direction keeps its last good value; the sensor then has `last_test_ok: false`. The 7-day averages use the saved history.
+
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-remove.png" height="42" alt="Removal"></h3>
 
 1. Devices & services → Sagemcom F@st 5674 → ⋮ → **Delete**.
@@ -160,6 +205,10 @@ response_variable: result
 - **Переключатели:** основной и гостевой Wi-Fi, 2.4 и 5 ГГц.
 - **Замер скорости** роутером: пинг, загрузка, отдача.
 - Кнопка **перезагрузки** и действие **ping**.
+- **Присутствие:** трекер для каждого клиента роутера.
+- **История:** простои и доступность интернета, тренд оптического сигнала (с предупреждением в «Ремонтах»), средние скорости теста.
+- **Автоматика:** тест скорости по расписанию, сторож интернета, гостевой Wi-Fi на время, событие о новом устройстве.
+- **Трафик LAN-портов:** итоги и скорость по каждому порту.
 - **Только локально**, без облака.
 - **Настройка** на английском и русском.
 
@@ -218,6 +267,17 @@ response_variable: result
 | VPN WireGuard * | `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | VPN-сервер |
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN-сервер |
 | VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Клиент подключён |
+| Device trackers | `device_tracker.<client name>` | Присутствие каждого клиента (Wi-Fi и кабель) |
+| Last Internet Outage | `sensor.cellcom_sagemcom_fast5674_last_outage` | Минуты, в атрибутах `history` |
+| Internet Outages (24 h) | `sensor.cellcom_sagemcom_fast5674_outages_24h` | Количество |
+| Internet Availability (30 d) | `sensor.cellcom_sagemcom_fast5674_internet_availability_30d` | % |
+| Optical Signal Change (24 h) | `sensor.cellcom_sagemcom_fast5674_optical_rx_change_24h` | дБ, после 12 ч. данных |
+| Speed Test Download (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_download_avg_7d` | Мбит/с |
+| Speed Test Upload (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_upload_avg_7d` | Мбит/с |
+| New Device | `event.cellcom_sagemcom_fast5674_new_device` | Срабатывает на ранее не виденного клиента |
+| LAN1 Traffic To Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received` | Всего, ГБ (также LAN2–5) |
+| LAN1 Traffic From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_sent` | Всего, ГБ |
+| LAN1 Speed To / From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received_rate` / `_lan1_sent_rate` | Мбит/с, среднее за опрос |
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-note.png" width="100%" alt="\* Только если прошивка роутера это отдаёт."></p>
 
@@ -249,6 +309,36 @@ data:
   count: 4
 response_variable: result
 ```
+
+#### Трекеры устройств
+
+Каждый клиент, которого видит роутер, получает `device_tracker`. Клиент **дома**, пока роутер его показывает, и становится **не дома** только после двух опросов подряд без него, так что короткий провал не переключает состояние. Клиенты читаются опросом с входом (Настройки → Опрос → *Клиенты, порты и трафик*, по умолчанию 5 минут; чем меньше, тем быстрее реакция).
+
+#### Настройки автоматики
+
+Настройки → **Автоматика** (по умолчанию всё выключено):
+
+- **Тест скорости по расписанию:** раз в N ч. Каждый тест загружает около 500 МБ. Пока интернета нет, тест пропускается.
+- **Сторож интернета:** если интернета нет дольше N мин., а оптика в порядке, роутер перезагружается сам и появляется уведомление. Не чаще раза в 6 ч.
+
+#### Гостевой Wi-Fi на время
+
+Включает гостевую сеть и сама выключает её (переживает перезапуск Home Assistant):
+
+```yaml
+action: cellcom_sagemcom_fast5674.guest_wifi_timer
+data:
+  band: both   # "2.4", "5" или both
+  minutes: 120
+```
+
+#### Событие нового устройства
+
+`event.cellcom_sagemcom_fast5674_new_device` срабатывает один раз для клиента, которого роутер раньше не видел (имя, подключение, а также IP и MAC, если не скрыты в Настройки → Приватность). Устройства, которые есть при первом запуске, считаются известными.
+
+#### Про тест скорости
+
+Если одно из направлений не удалось, остаётся его последнее удачное значение, а у сенсора атрибут `last_test_ok: false`. Средние за 7 д. считаются по сохранённой истории.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-remove.png" height="42" alt="Удаление"></h3>
 
