@@ -5,12 +5,14 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.device_tracker import SourceType
-from homeassistant.components.device_tracker.config_entry import ScannerEntity
+from homeassistant.components.device_tracker.config_entry import TrackerEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
+from .const import DEFAULT_MODEL, DOMAIN, MANUFACTURER
 from .coordinator import CellcomDetailCoordinator
 
 # A client is shown as away only after this many polls in a row without it.
@@ -65,6 +67,10 @@ async def async_setup_entry(
     # clients created earlier come back right away, as away until seen
     registry = er.async_get(hass)
     prefix = f"{entry.unique_id or entry.entry_id}_tracker_"
+    # first versions used the bare MAC as unique ID: keep those entities (and their IDs)
+    for ent in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if ent.domain == "device_tracker" and not ent.unique_id.startswith(prefix):
+            registry.async_update_entity(ent.entity_id, new_unique_id=f"{prefix}{ent.unique_id.lower()}")
     restored: list[CellcomTracker] = []
     for ent in er.async_entries_for_config_entry(registry, entry.entry_id):
         if ent.domain == "device_tracker" and ent.unique_id.startswith(prefix):
@@ -79,8 +85,12 @@ async def async_setup_entry(
     entry.async_on_unload(details.async_add_listener(_add_new))
 
 
-class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], ScannerEntity):
-    """A client of the router (Wi-Fi or cable), home while the router sees it."""
+class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], TrackerEntity):
+    """A client of the router (Wi-Fi or cable), home while the router sees it.
+
+    All clients belong to one device, "Network clients". (A ScannerEntity cannot
+    do that: Home Assistant only lets it join a device that already has its MAC.)
+    """
 
     _attr_has_entity_name = False
 
@@ -99,6 +109,14 @@ class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], ScannerEntity)
             f"{main.config_entry.unique_id or main.config_entry.entry_id}_tracker_{mac}"
         )
         self._attr_name = name or mac
+        entry = main.config_entry
+        base = entry.unique_id or entry.entry_id
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, f"{base}_clients")},
+            translation_key="clients",
+            manufacturer=MANUFACTURER,
+            model=DEFAULT_MODEL,
+        )
         self._host: dict[str, Any] | None = None
         self._refresh()
 
@@ -122,11 +140,6 @@ class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], ScannerEntity)
         super()._handle_coordinator_update()
 
     @property
-    def entity_registry_enabled_default(self) -> bool:
-        # ScannerEntity disables unknown MACs by default; presence is the point here
-        return True
-
-    @property
     def source_type(self) -> SourceType:
         return SourceType.ROUTER
 
@@ -145,24 +158,19 @@ class CellcomTracker(CoordinatorEntity[CellcomDetailCoordinator], ScannerEntity)
         return bool(self._main.opts.get("hide_private"))
 
     @property
-    def mac_address(self) -> str | None:
-        return None if self._hide else self._mac
-
-    @property
-    def ip_address(self) -> str | None:
-        if self._hide or not self._host:
-            return None
-        return self._host.get("ipaddress") or self._host.get("ipAddress")
-
-    @property
-    def hostname(self) -> str | None:
-        return self._attr_name
+    def location_name(self) -> str:
+        return "home" if self.is_connected else "not_home"
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         h = self._host or {}
         eth = h.get("ethernet") if isinstance(h.get("ethernet"), dict) else {}
-        attrs: dict[str, Any] = {}
+        attrs: dict[str, Any] = {"host_name": self._attr_name}
+        if not self._hide:
+            attrs["mac"] = self._mac
+            ip = h.get("ipaddress") or h.get("ipAddress")
+            if ip:
+                attrs["ip"] = ip
         if h.get("link"):
             attrs["connection"] = h.get("link")
         if eth.get("port"):

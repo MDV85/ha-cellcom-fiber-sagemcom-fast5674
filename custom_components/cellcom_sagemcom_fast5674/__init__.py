@@ -15,6 +15,8 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -149,6 +151,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> b
     coordinator.en_names = await hass.async_add_executor_job(load_english_names)
     health.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _release_empty_devices(hass, entry)
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
@@ -159,3 +162,27 @@ async def _async_reload(hass: HomeAssistant, entry: CellcomConfigEntry) -> None:
 
 async def async_unload_entry(hass: HomeAssistant, entry: CellcomConfigEntry) -> bool:
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+def _release_empty_devices(hass: HomeAssistant, entry: CellcomConfigEntry) -> None:
+    """Drop this entry from devices it no longer has any entity on.
+
+    Older versions attached the trackers to devices made by other integrations
+    (matched by MAC). Those devices would stay listed as empty.
+    """
+    devices = dr.async_get(hass)
+    entities = er.async_get(hass)
+    for dev in dr.async_entries_for_config_entry(devices, entry.entry_id):
+        if any(ident[0] == DOMAIN for ident in dev.identifiers):
+            continue
+        if any(e.config_entry_id == entry.entry_id for e in er.async_entries_for_device(entities, dev.id)):
+            continue
+        devices.async_update_device(dev.id, remove_config_entry_id=entry.entry_id)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: CellcomConfigEntry, device_entry: dr.DeviceEntry
+) -> bool:
+    """Allow deleting any device of the router except the router itself."""
+    router_id = (DOMAIN, entry.unique_id or entry.entry_id)
+    return router_id not in device_entry.identifiers

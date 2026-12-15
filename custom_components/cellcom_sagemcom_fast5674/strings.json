@@ -467,5 +467,10 @@
       "title": "Optical signal is getting worse",
       "description": "The signal dropped by {delta} dB in a day, RX is now {rx} dBm. A dirty connector or a damaged cable can cause this."
     }
+  },
+  "device": {
+    "clients": {
+      "name": "Network clients"
+    }
   }
 }

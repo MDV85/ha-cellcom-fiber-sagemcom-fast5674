@@ -101,7 +101,7 @@
 | VPN WireGuard * | `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | VPN server |
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN server |
 | VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Client connected |
-| Device trackers | `device_tracker.<client name>` | Presence of every client (Wi-Fi and cable) |
+| Device trackers | `device_tracker.<client name>` | Presence of every client, under the device Network clients |
 | Last Internet Outage | `sensor.cellcom_sagemcom_fast5674_last_outage` | Minutes, with `history` |
 | Internet Outages (24 h) | `sensor.cellcom_sagemcom_fast5674_outages_24h` | Count |
 | Internet Availability (30 d) | `sensor.cellcom_sagemcom_fast5674_internet_availability_30d` | % |
@@ -149,7 +149,7 @@ response_variable: result
 
 #### Device trackers
 
-Every client the router sees gets a `device_tracker`. A client is **home** while the router lists it and goes **not home** only after two polls in a row without it, so a short gap does not flip it. Clients are polled with the login poll (Settings → Polling → *Clients, ports and traffic*, 5 minutes by default; lower it for faster presence).
+Every client the router sees gets a `device_tracker`, all of them grouped under one device, **Network clients**. A client is **home** while the router lists it and goes **not home** only after two polls in a row without it, so a short gap does not flip it. Clients are polled with the login poll (Settings → Polling → *Clients, ports and traffic*, 5 minutes by default; lower it for faster presence).
 
 #### Automation settings
 
@@ -272,7 +272,7 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 | VPN WireGuard * | `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | VPN-сервер |
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN-сервер |
 | VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Клиент подключён |
-| Device trackers | `device_tracker.<client name>` | Присутствие каждого клиента (Wi-Fi и кабель) |
+| Device trackers | `device_tracker.<client name>` | Присутствие каждого клиента, в устройстве «Клиенты сети» |
 | Last Internet Outage | `sensor.cellcom_sagemcom_fast5674_last_outage` | Минуты, в атрибутах `history` |
 | Internet Outages (24 h) | `sensor.cellcom_sagemcom_fast5674_outages_24h` | Количество |
 | Internet Availability (30 d) | `sensor.cellcom_sagemcom_fast5674_internet_availability_30d` | % |
@@ -323,7 +323,7 @@ response_variable: result
 
 #### Трекеры устройств
 
-Каждый клиент, которого видит роутер, получает `device_tracker`. Клиент **дома**, пока роутер его показывает, и становится **не дома** только после двух опросов подряд без него, так что короткий провал не переключает состояние. Клиенты читаются опросом с входом (Настройки → Опрос → *Клиенты, порты и трафик*, по умолчанию 5 минут; чем меньше, тем быстрее реакция).
+Каждый клиент, которого видит роутер, получает `device_tracker`, все они собраны в одном устройстве **Клиенты сети**. Клиент **дома**, пока роутер его показывает, и становится **не дома** только после двух опросов подряд без него, так что короткий провал не переключает состояние. Клиенты читаются опросом с входом (Настройки → Опрос → *Клиенты, порты и трафик*, по умолчанию 5 минут; чем меньше, тем быстрее реакция).
 
 #### Настройки автоматики
 
