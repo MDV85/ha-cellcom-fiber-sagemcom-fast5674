@@ -222,7 +222,11 @@ class CellcomOptionsFlow(OptionsFlow):
                 CONF_Q_WEAK: o.get(CONF_Q_WEAK, DEFAULT_Q_WEAK),
             }
 
+        ru = str(self.hass.config.language).startswith("ru")
+        units = {"s": "с.", "min": "мин.", "h": "ч."} if ru else {}
+
         def _num(lo: float, hi: float, step: float, unit: str) -> NumberSelector:
+            unit = units.get(unit, unit)
             return NumberSelector(
                 NumberSelectorConfig(
                     min=lo, max=hi, step=step, unit_of_measurement=unit,
