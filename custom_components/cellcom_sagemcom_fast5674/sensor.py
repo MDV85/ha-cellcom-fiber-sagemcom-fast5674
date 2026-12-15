@@ -546,7 +546,15 @@ class CellcomDetailSensor(CellcomDetailEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        return super().available and self.native_value is not None
+        if not super().available:
+            return False
+        key = self.entity_description.key
+        if key in RATE_KEYS:
+            # a rate needs two readings: until the second one it is "unknown",
+            # not "unavailable", as long as the router gives the counters
+            counter = next(d for d in DETAIL_SENSORS if d.key == RATE_KEYS[key])
+            return counter.value_fn(self._details) is not None
+        return self.native_value is not None
 
     @property
     def native_value(self) -> Any:
