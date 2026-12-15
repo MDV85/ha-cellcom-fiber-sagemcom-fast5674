@@ -517,6 +517,7 @@ async def async_setup_entry(
     entities += [CellcomSpeedSensor(coordinator, d) for d in SPEED_SENSORS]
     entities.append(CellcomSpeedtestStatus(coordinator))
     entities += [CellcomHealthSensor(coordinator, d) for d in HEALTH_SENSORS]
+    entities += [CellcomDurationText(coordinator, d) for d in SENSORS if d.key in TEXT_SOURCES]
     details = (coordinator.details.data or {}) if coordinator.details else {}
     by_key = {d.key: d for d in DETAIL_SENSORS}
     for d in DETAIL_SENSORS:
@@ -810,3 +811,48 @@ class CellcomLanTraffic(CellcomDetailEntity, SensorEntity):
         if self._rate:
             return ((self._details.get("lan_rate") or {}).get(self._alias) or {}).get(self._dir)
         return _num((self._port() or {}).get(f"{self._dir}_bytes"))
+
+
+TEXT_SOURCES = ("router_uptime", "online_duration", "optical_last_change")
+
+
+def _duration_text(seconds: float, ru: bool) -> str:
+    """4 д. 5 ч. / 5 ч. 12 мин. / 7 мин. (4 d 5 h / 5 h 12 min / 7 min)."""
+    d_, h_, m_ = ("д.", "ч.", "мин.") if ru else ("d", "h", "min")
+    days, rest = divmod(int(seconds // 60), 1440)
+    hours, minutes = divmod(rest, 60)
+    if days:
+        return f"{days} {d_} {hours} {h_}"
+    if hours:
+        return f"{hours} {h_} {minutes} {m_}"
+    return f"{minutes} {m_}"
+
+
+class CellcomDurationText(CellcomEntity, SensorEntity):
+    """The same duration as a router sensor, written out in days and hours.
+
+    Home Assistant shows duration sensors as "101 h 5 min" and cannot do days.
+    """
+
+    def __init__(self, coordinator, source: CellcomSensorDescription) -> None:
+        super().__init__(coordinator, f"{source.key}_text", "sensor")
+        self._source = source
+        self._attr_icon = source.icon
+        self._attr_entity_category = source.entity_category
+
+    @property
+    def _seconds(self) -> float | None:
+        return self._source.value_fn(self._info, self._open)
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._seconds is not None
+
+    @property
+    def native_value(self) -> str | None:
+        seconds = self._seconds
+        if seconds is None:
+            return None
+        english = self.coordinator.opts.get("names_language") == "english"
+        ru = not english and str(self.hass.config.language).startswith("ru")
+        return _duration_text(seconds, ru)

@@ -109,6 +109,9 @@
 | Speed Test Download (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_download_avg_7d` | Mbit/s |
 | Speed Test Upload (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_upload_avg_7d` | Mbit/s |
 | New Device | `event.cellcom_sagemcom_fast5674_new_device` | Fires for a client never seen before |
+| Uptime (days) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | as text: 4 d 5 h |
+| IPv4 Online Duration (days) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | as text |
+| Optical Link Last Change (days) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | as text |
 | LAN1 Traffic To Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received` | Total, GB (also LAN2–5) |
 | LAN1 Traffic From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_sent` | Total, GB |
 | LAN1 Speed To / From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received_rate` / `_lan1_sent_rate` | Mbit/s, average per poll |
@@ -277,6 +280,12 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 | Speed Test Download (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_download_avg_7d` | Мбит/с |
 | Speed Test Upload (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_upload_avg_7d` | Мбит/с |
 | New Device | `event.cellcom_sagemcom_fast5674_new_device` | Срабатывает на ранее не виденного клиента |
+| Uptime (days) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | текстом: 4 д. 5 ч. |
+| IPv4 Online Duration (days) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | текстом |
+| Optical Link Last Change (days) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | текстом |
+| Uptime (days) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | as text: 4 d 5 h |
+| IPv4 Online Duration (days) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | as text |
+| Optical Link Last Change (days) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | as text |
 | LAN1 Traffic To Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received` | Всего, ГБ (также LAN2–5) |
 | LAN1 Traffic From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_sent` | Всего, ГБ |
 | LAN1 Speed To / From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received_rate` / `_lan1_sent_rate` | Мбит/с, среднее за опрос |

@@ -280,6 +280,15 @@
       },
       "lan_sent_rate": {
         "name": "{port} скорость от устройства"
+      },
+      "router_uptime_text": {
+        "name": "Время работы роутера (в днях)"
+      },
+      "online_duration_text": {
+        "name": "Время онлайн (IPv4) (в днях)"
+      },
+      "optical_last_change_text": {
+        "name": "Последнее изменение оптической линии (в днях)"
       }
     },
     "binary_sensor": {

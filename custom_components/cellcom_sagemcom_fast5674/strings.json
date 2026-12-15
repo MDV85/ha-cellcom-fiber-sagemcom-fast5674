@@ -280,6 +280,15 @@
       },
       "lan_sent_rate": {
         "name": "{port} Speed From Device"
+      },
+      "router_uptime_text": {
+        "name": "Uptime (days)"
+      },
+      "online_duration_text": {
+        "name": "IPv4 Online Duration (days)"
+      },
+      "optical_last_change_text": {
+        "name": "Optical Link Last Change (days)"
       }
     },
     "binary_sensor": {
