@@ -41,7 +41,7 @@
 - **Reboot** button and a **ping** action.
 - **Presence:** a device tracker for every client of the router.
 - **History:** internet outages and availability, optical signal trend (with a Repairs warning), speed test averages.
-- **Automation:** scheduled speed test, internet watchdog, guest Wi-Fi on a timer, a new-device event.
+- **Automation:** scheduled speed test, internet watchdog, guest Wi-Fi on a timer, an event about a new device on the local network.
 - **LAN port traffic:** totals and speed per port.
 - **Local only**, no cloud.
 - **Setup** in English and Russian.
@@ -216,7 +216,7 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 - Кнопка **перезагрузки** и действие **ping**.
 - **Присутствие:** трекер для каждого клиента роутера.
 - **История:** простои и доступность интернета, тренд оптического сигнала (с предупреждением в «Ремонтах»), средние скорости теста.
-- **Автоматика:** тест скорости по расписанию, сторож интернета, гостевой Wi-Fi на время, событие о новом устройстве.
+- **Автоматика:** тест скорости по расписанию, сторож интернета, гостевой Wi-Fi на время, событие о новом устройстве в локальной сети.
 - **Трафик LAN-портов:** итоги и скорость по каждому порту.
 - **Только локально**, без облака.
 - **Настройка** на английском и русском.
