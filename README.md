@@ -56,7 +56,7 @@
 | Optical Link Status | `sensor.cellcom_sagemcom_fast5674_optical_status` | `OPERATIONAL`, … |
 | Optical Module RX Power | `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | dBm |
 | Optical Module TX Power | `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | dBm |
-| Optical Signal Quality | `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Excellent … Critical |
+| Optical Signal Quality | `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Отличный … Критический |
 | Optical Module Temperature | `sensor.cellcom_sagemcom_fast5674_optical_temperature` | °C |
 | Optical Module Voltage * | `sensor.cellcom_sagemcom_fast5674_optical_voltage` | V |
 | Optical Module Bias Current * | `sensor.cellcom_sagemcom_fast5674_optical_bias_current` | Laser current, mA |
@@ -94,7 +94,7 @@
 | Speed Test Upload | `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Mbit/s |
 | Speed Test Ping | `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | ms |
 | Speed Test Last Run | `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Time |
-| Speed Test Status | `sensor.cellcom_sagemcom_fast5674_speedtest_status` | Idle / Running |
+| Speed Test Status | `sensor.cellcom_sagemcom_fast5674_speedtest_status` | Ожидание / Идёт: пинг, загрузка, отдача |
 | Reboot | `button.cellcom_sagemcom_fast5674_reboot` | Restart router |
 | LED Brightness * | `select.cellcom_sagemcom_fast5674_led_brightness` | Router lights |
 | LED Dark Mode * | `switch.cellcom_sagemcom_fast5674_led_dark_mode` | Lights off |
@@ -227,71 +227,71 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 
 | Название | Объект | Что это |
 |---|---|---|
-| Optical Link | `binary_sensor.cellcom_sagemcom_fast5674_optical_link` | Есть сигнал оптики |
-| Optical Link Status | `sensor.cellcom_sagemcom_fast5674_optical_status` | `OPERATIONAL`, … |
-| Optical Module RX Power | `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | дБм |
-| Optical Module TX Power | `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | дБм |
-| Optical Signal Quality | `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Excellent … Critical |
-| Optical Module Temperature | `sensor.cellcom_sagemcom_fast5674_optical_temperature` | °C |
-| Optical Module Voltage * | `sensor.cellcom_sagemcom_fast5674_optical_voltage` | В |
-| Optical Module Bias Current * | `sensor.cellcom_sagemcom_fast5674_optical_bias_current` | Ток лазера, мА |
-| Optical Module Vendor * | `sensor.cellcom_sagemcom_fast5674_optical_vendor` | Производитель |
-| Optical Link Last Change | `sensor.cellcom_sagemcom_fast5674_optical_last_change` | С последнего изменения |
-| Internet Status | `binary_sensor.cellcom_sagemcom_fast5674_internet` | Интернет от провайдера |
-| WAN Status | `sensor.cellcom_sagemcom_fast5674_wan_status` | `Up` / `Down` |
-| Public IPv4 Address | `sensor.cellcom_sagemcom_fast5674_public_ip` | Внешний IP |
-| Connection Type * | `sensor.cellcom_sagemcom_fast5674_connection_type` | `PPPoE`, … |
-| LAN IPv4 Address * | `sensor.cellcom_sagemcom_fast5674_lan_ipv4` | IP роутера в сети |
-| IPv4 Online Duration | `sensor.cellcom_sagemcom_fast5674_online_duration` | Время в сети |
-| Uptime | `sensor.cellcom_sagemcom_fast5674_router_uptime` | С включения |
-| CPU Load | `sensor.cellcom_sagemcom_fast5674_cpu_load` | % |
-| Memory Usage | `sensor.cellcom_sagemcom_fast5674_memory_usage` | % |
-| NAT Entries Used | `sensor.cellcom_sagemcom_fast5674_nat_connections` | Диагностика |
-| IPv4 Status | `sensor.cellcom_sagemcom_fast5674_ipv4_status` | Диагностика |
-| Telephone Line | `sensor.cellcom_sagemcom_fast5674_voice_line` | Телефонный порт |
-| WAN Received * | `sensor.cellcom_sagemcom_fast5674_wan_download` | Всего, ГБ |
-| WAN Transmitted * | `sensor.cellcom_sagemcom_fast5674_wan_upload` | Всего, ГБ |
-| WAN Download Rate * | `sensor.cellcom_sagemcom_fast5674_wan_download_rate` | Мбит/с |
-| WAN Upload Rate * | `sensor.cellcom_sagemcom_fast5674_wan_upload_rate` | Мбит/с |
-| Total Clients * | `sensor.cellcom_sagemcom_fast5674_connected_devices` | Со списком `devices` |
-| Total Wired Clients * | `sensor.cellcom_sagemcom_fast5674_wired_clients` | Количество |
-| Total Main WiFi Clients * | `sensor.cellcom_sagemcom_fast5674_main_wifi_clients` | Количество |
-| Total Guest WiFi Clients * | `sensor.cellcom_sagemcom_fast5674_guest_wifi_clients` | Количество |
-| LAN1 Link … * | `binary_sensor.cellcom_sagemcom_fast5674_lan1_link` | Кабель подключён |
-| LAN1 Speed … * | `sensor.cellcom_sagemcom_fast5674_lan1_speed` | Мбит/с |
-| Bridge Mode * | `binary_sensor.cellcom_sagemcom_fast5674_bridge_mode` | Только статус |
-| Main WiFi 2.4 GHz | `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Вкл / Выкл |
-| Main WiFi 5 GHz | `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Вкл / Выкл |
-| Guest WiFi 2.4 GHz | `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Вкл / Выкл |
-| Guest WiFi 5 GHz | `switch.cellcom_sagemcom_fast5674_guest_5ghz` | Вкл / Выкл |
-| Speed Test | `button.cellcom_sagemcom_fast5674_speedtest` | Пинг, загрузка, отдача |
-| Speed Test Download | `sensor.cellcom_sagemcom_fast5674_speedtest_download` | Мбит/с |
-| Speed Test Upload | `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Мбит/с |
-| Speed Test Ping | `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | мс |
-| Speed Test Last Run | `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Время |
-| Speed Test Status | `sensor.cellcom_sagemcom_fast5674_speedtest_status` | Idle / Running |
-| Reboot | `button.cellcom_sagemcom_fast5674_reboot` | Перезагрузка |
-| LED Brightness * | `select.cellcom_sagemcom_fast5674_led_brightness` | Индикаторы |
-| LED Dark Mode * | `switch.cellcom_sagemcom_fast5674_led_dark_mode` | Индикаторы выкл |
+| Оптическая линия | `binary_sensor.cellcom_sagemcom_fast5674_optical_link` | Есть сигнал оптики |
+| Состояние оптической линии | `sensor.cellcom_sagemcom_fast5674_optical_status` | `OPERATIONAL`, … |
+| Мощность приёма оптики (RX) | `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | дБм |
+| Мощность передачи оптики (TX) | `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | дБм |
+| Качество оптического сигнала | `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Отличный … Критический |
+| Температура оптического модуля | `sensor.cellcom_sagemcom_fast5674_optical_temperature` | °C |
+| Напряжение оптического модуля * | `sensor.cellcom_sagemcom_fast5674_optical_voltage` | В |
+| Ток смещения оптического модуля * | `sensor.cellcom_sagemcom_fast5674_optical_bias_current` | Ток лазера, мА |
+| Производитель оптического модуля * | `sensor.cellcom_sagemcom_fast5674_optical_vendor` | Производитель |
+| Последнее изменение оптической линии | `sensor.cellcom_sagemcom_fast5674_optical_last_change` | С последнего изменения |
+| Интернет | `binary_sensor.cellcom_sagemcom_fast5674_internet` | Интернет от провайдера |
+| Состояние WAN | `sensor.cellcom_sagemcom_fast5674_wan_status` | `Up` / `Down` |
+| Внешний IP-адрес | `sensor.cellcom_sagemcom_fast5674_public_ip` | Внешний IP |
+| Тип подключения * | `sensor.cellcom_sagemcom_fast5674_connection_type` | `PPPoE`, … |
+| LAN IPv4-адрес * | `sensor.cellcom_sagemcom_fast5674_lan_ipv4` | IP роутера в сети |
+| Время онлайн (IPv4) | `sensor.cellcom_sagemcom_fast5674_online_duration` | Время в сети |
+| Время работы роутера | `sensor.cellcom_sagemcom_fast5674_router_uptime` | С включения |
+| Загрузка процессора | `sensor.cellcom_sagemcom_fast5674_cpu_load` | % |
+| Использование памяти | `sensor.cellcom_sagemcom_fast5674_memory_usage` | % |
+| Соединения NAT | `sensor.cellcom_sagemcom_fast5674_nat_connections` | Диагностика |
+| Состояние IPv4 | `sensor.cellcom_sagemcom_fast5674_ipv4_status` | Диагностика |
+| Телефонная линия | `sensor.cellcom_sagemcom_fast5674_voice_line` | Телефонный порт |
+| WAN получено * | `sensor.cellcom_sagemcom_fast5674_wan_download` | Всего, ГБ |
+| WAN передано * | `sensor.cellcom_sagemcom_fast5674_wan_upload` | Всего, ГБ |
+| WAN скорость загрузки * | `sensor.cellcom_sagemcom_fast5674_wan_download_rate` | Мбит/с |
+| WAN скорость отдачи * | `sensor.cellcom_sagemcom_fast5674_wan_upload_rate` | Мбит/с |
+| Всего клиентов * | `sensor.cellcom_sagemcom_fast5674_connected_devices` | Со списком `devices` |
+| Клиентов по кабелю * | `sensor.cellcom_sagemcom_fast5674_wired_clients` | Количество |
+| Клиентов основного Wi-Fi * | `sensor.cellcom_sagemcom_fast5674_main_wifi_clients` | Количество |
+| Клиентов гостевого Wi-Fi * | `sensor.cellcom_sagemcom_fast5674_guest_wifi_clients` | Количество |
+| LAN1 связь … * | `binary_sensor.cellcom_sagemcom_fast5674_lan1_link` | Кабель подключён |
+| LAN1 скорость связи … * | `sensor.cellcom_sagemcom_fast5674_lan1_speed` | Мбит/с |
+| Режим моста * | `binary_sensor.cellcom_sagemcom_fast5674_bridge_mode` | Только статус |
+| Основной Wi-Fi 2.4 ГГц | `switch.cellcom_sagemcom_fast5674_wifi_2_4ghz` | Вкл / Выкл |
+| Основной Wi-Fi 5 ГГц | `switch.cellcom_sagemcom_fast5674_wifi_5ghz` | Вкл / Выкл |
+| Гостевой Wi-Fi 2.4 ГГц | `switch.cellcom_sagemcom_fast5674_guest_2_4ghz` | Вкл / Выкл |
+| Гостевой Wi-Fi 5 ГГц | `switch.cellcom_sagemcom_fast5674_guest_5ghz` | Вкл / Выкл |
+| Запустить тест скорости | `button.cellcom_sagemcom_fast5674_speedtest` | Пинг, загрузка, отдача |
+| Тест скорости: загрузка | `sensor.cellcom_sagemcom_fast5674_speedtest_download` | Мбит/с |
+| Тест скорости: отдача | `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Мбит/с |
+| Тест скорости: пинг | `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | мс |
+| Тест скорости: последний запуск | `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Время |
+| Тест скорости: состояние | `sensor.cellcom_sagemcom_fast5674_speedtest_status` | Ожидание / Идёт: пинг, загрузка, отдача |
+| Перезагрузка | `button.cellcom_sagemcom_fast5674_reboot` | Перезагрузка |
+| Яркость индикаторов * | `select.cellcom_sagemcom_fast5674_led_brightness` | Индикаторы |
+| Ночной режим индикаторов * | `switch.cellcom_sagemcom_fast5674_led_dark_mode` | Индикаторы выкл |
 | VPN WireGuard * | `switch.cellcom_sagemcom_fast5674_vpn_wireguard` | VPN-сервер |
 | VPN IPsec * | `switch.cellcom_sagemcom_fast5674_vpn_ipsec` | VPN-сервер |
-| VPN Client * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Клиент подключён |
+| VPN-клиент * | `binary_sensor.cellcom_sagemcom_fast5674_vpn_client_connected` | Клиент подключён |
 | Device trackers | `device_tracker.<client name>` | Присутствие каждого клиента, в устройстве «Клиенты сети» |
-| Last Internet Outage | `sensor.cellcom_sagemcom_fast5674_last_outage` | Минуты, в атрибутах `history` |
-| Internet Outages (24 h) | `sensor.cellcom_sagemcom_fast5674_outages_24h` | Количество |
-| Internet Availability (30 d) | `sensor.cellcom_sagemcom_fast5674_internet_availability_30d` | % |
-| Optical Signal Change (24 h) | `sensor.cellcom_sagemcom_fast5674_optical_rx_change_24h` | дБ, после 12 ч. данных |
-| Speed Test Download (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_download_avg_7d` | Мбит/с |
-| Speed Test Upload (7 d average) | `sensor.cellcom_sagemcom_fast5674_speedtest_upload_avg_7d` | Мбит/с |
-| New Device | `event.cellcom_sagemcom_fast5674_new_device` | Срабатывает на ранее не виденного клиента |
-| Uptime (days) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | текстом: 4 д. 5 ч. |
-| IPv4 Online Duration (days) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | текстом |
-| Optical Link Last Change (days) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | текстом |
-| Uptime (days) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | as text: 4 d 5 h |
-| IPv4 Online Duration (days) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | as text |
-| Optical Link Last Change (days) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | as text |
-| LAN1 Traffic To Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received` | Всего, ГБ (также LAN2–5) |
-| LAN1 Traffic From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_sent` | Всего, ГБ |
+| Последний простой интернета | `sensor.cellcom_sagemcom_fast5674_last_outage` | Минуты, в атрибутах `history` |
+| Простоев интернета за 24 ч. | `sensor.cellcom_sagemcom_fast5674_outages_24h` | Количество |
+| Доступность интернета за 30 д. | `sensor.cellcom_sagemcom_fast5674_internet_availability_30d` | % |
+| Изменение оптического сигнала за 24 ч. | `sensor.cellcom_sagemcom_fast5674_optical_rx_change_24h` | дБ, после 12 ч. данных |
+| Скорость загрузки, среднее за 7 д. | `sensor.cellcom_sagemcom_fast5674_speedtest_download_avg_7d` | Мбит/с |
+| Скорость отдачи, среднее за 7 д. | `sensor.cellcom_sagemcom_fast5674_speedtest_upload_avg_7d` | Мбит/с |
+| Новое устройство | `event.cellcom_sagemcom_fast5674_new_device` | Срабатывает на ранее не виденного клиента |
+| Время работы роутера (в днях) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | текстом: 4 д. 5 ч. |
+| Время онлайн (IPv4) (в днях) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | текстом |
+| Последнее изменение оптической линии (в днях) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | текстом |
+| Время работы роутера (в днях) | `sensor.cellcom_sagemcom_fast5674_router_uptime_text` | as text: 4 d 5 h |
+| Время онлайн (IPv4) (в днях) | `sensor.cellcom_sagemcom_fast5674_online_duration_text` | as text |
+| Последнее изменение оптической линии (в днях) | `sensor.cellcom_sagemcom_fast5674_optical_last_change_text` | as text |
+| LAN1 трафик к устройству * | `sensor.cellcom_sagemcom_fast5674_lan1_received` | Всего, ГБ (также LAN2–5) |
+| LAN1 трафик от устройства * | `sensor.cellcom_sagemcom_fast5674_lan1_sent` | Всего, ГБ |
 | LAN1 Speed To / From Device * | `sensor.cellcom_sagemcom_fast5674_lan1_received_rate` / `_lan1_sent_rate` | Мбит/с, среднее за опрос |
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-note.png" width="100%" alt="\* Только если прошивка роутера это отдаёт."></p>
