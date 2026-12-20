@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://hacs.xyz/"><img src="https://img.shields.io/badge/HACS-Custom-41BDF5.svg" alt="HACS Custom"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg" alt="Marketplace Custom"></a>
   <a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/releases"><img src="https://img.shields.io/github/v/release/MDV85/ha-cellcom-fiber-sagemcom-fast5674" alt="Release"></a>
   <img src="https://img.shields.io/github/license/MDV85/ha-cellcom-fiber-sagemcom-fast5674" alt="License">
 </p>
@@ -118,9 +118,9 @@
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-en-note.png" width="100%" alt="\* Only if the router firmware provides it."></p>
 
-<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-hacs.png" height="42" alt="Installation via HACS"></h3>
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-hacs.png" height="42" alt="Installation via Marketplace"></h3>
 
-1. HACS → ⋮ → **Custom repositories**.
+1. Marketplace → ⋮ → **Custom repositories**.
 2. URL `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`
 3. Type **Integration** → **Add**.
 4. Find **Sagemcom F@st 5674** → **Download**.
@@ -186,7 +186,7 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-remove.png" height="42" alt="Removal"></h3>
 
 1. Devices & services → Sagemcom F@st 5674 → ⋮ → **Delete**.
-2. HACS → Sagemcom F@st 5674 → ⋮ → **Remove**.
+2. Marketplace → Sagemcom F@st 5674 → ⋮ → **Remove**.
 3. Restart Home Assistant.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-how.png" height="42" alt="How it works"></h3>
@@ -296,9 +296,9 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 
 <p align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/box-ru-note.png" width="100%" alt="\* Только если прошивка роутера это отдаёт."></p>
 
-<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-hacs.png" height="42" alt="Установка через HACS"></h3>
+<h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-hacs.png" height="42" alt="Установка через Marketplace"></h3>
 
-1. HACS → ⋮ → **Пользовательские репозитории**.
+1. Marketplace → ⋮ → **Пользовательские репозитории**.
 2. URL `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`
 3. Тип **Интеграция** → **Добавить**.
 4. Найдите **Sagemcom F@st 5674** → **Скачать**.
@@ -364,7 +364,7 @@ data:
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-remove.png" height="42" alt="Удаление"></h3>
 
 1. Устройства и службы → Sagemcom F@st 5674 → ⋮ → **Удалить**.
-2. HACS → Sagemcom F@st 5674 → ⋮ → **Удалить**.
+2. Marketplace → Sagemcom F@st 5674 → ⋮ → **Удалить**.
 3. Перезапустите Home Assistant.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-how.png" height="42" alt="Как это работает"></h3>
