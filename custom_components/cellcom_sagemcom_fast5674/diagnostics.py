@@ -8,6 +8,8 @@ from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
 from homeassistant.core import HomeAssistant
 
+from .const import CONF_DOWNLOAD_URL, CONF_PING_HOST, CONF_UPLOAD_URL
+
 TO_REDACT = {
     CONF_PASSWORD,
     CONF_USERNAME,
@@ -20,8 +22,28 @@ TO_REDACT = {
     "mac",
     "macaddress",
     "macAddress",
-    "ip",
+    # connected devices: names (often people's names) and LAN addresses
     "name",
+    "friendlyname",
+    "friendlyName",
+    "friendlyHostname",
+    "hostname",
+    "hostName",
+    "ip",
+    "ipaddress",
+    "ipAddress",
+    "ip_address",
+    "ipv4",
+    "ipv4Address",
+    "ipv6",
+    "ipv6Address",
+    "address",
+    "lan_ipv4",
+    "localIpv4Address",
+    # addresses typed in the options
+    CONF_PING_HOST,
+    CONF_DOWNLOAD_URL,
+    CONF_UPLOAD_URL,
     "ssid",
     "ssid_24",
     "ssid_5",

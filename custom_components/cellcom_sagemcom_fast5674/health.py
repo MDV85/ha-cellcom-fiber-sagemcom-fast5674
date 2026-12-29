@@ -22,13 +22,14 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .api import CellcomError
+from .api import CellcomAuthError, CellcomError
 from .binary_sensor import _internet_ok, _optical_ok
 from .const import (
     CONF_SPEEDTEST_EVERY,
     CONF_WATCHDOG,
     DOMAIN,
     WATCHDOG_COOLDOWN,
+    WIFI_BANDS,
 )
 from .sensor import _host_entry, _quality, _rx_dbm, _thresholds
 
@@ -42,7 +43,9 @@ RX_KEEP = 36 * 3600
 RX_DROP_DB = 3.0  # drop over 24 h that raises a repair
 SPEED_KEEP = 30 * DAY
 
-GUEST_SWITCH = {"2.4": "guest_2_4ghz", "5": "guest_5ghz"}
+# band of the action -> band of the router API
+GUEST_BANDS = {"2.4": WIFI_BANDS["guest_2_4ghz"][1], "5": WIFI_BANDS["guest_5ghz"][1]}
+WIFI_SETTLE = 5  # the radios need a few seconds before /open reports the new state
 
 
 def _mac(h: dict) -> str | None:
@@ -75,6 +78,7 @@ class CellcomHealth:
         self._issues: dict[str, Any] = {}
         self._new_device_cbs: list[Callable[[dict[str, Any]], None]] = []
         self._guest_unsub: dict[str, Callable[[], None]] = {}
+        self._refresh_unsub: Callable[[], None] | None = None
         self._unsubs: list[Callable[[], None]] = []
 
     # ---------- storage ----------
@@ -134,6 +138,9 @@ class CellcomHealth:
         for unsub in self._guest_unsub.values():
             unsub()
         self._guest_unsub.clear()
+        if self._refresh_unsub is not None:
+            self._refresh_unsub()
+            self._refresh_unsub = None
         self._store.async_delay_save(self._as_dict, 0)
 
     # ---------- the router data ----------
@@ -372,26 +379,37 @@ class CellcomHealth:
     # ---------- timed guest Wi-Fi ----------
 
     async def async_guest_timer(self, band: str, minutes: int) -> None:
-        keys = list(GUEST_SWITCH) if band == "both" else [band]
+        keys = list(GUEST_BANDS) if band == "both" else [band]
         end = time.time() + minutes * 60
         for key in keys:
             await self._guest_switch(key, True)
             self.guest[key] = end
             self._arm_guest(key, end)
-        self._save()
+            self._save()
 
     async def _guest_switch(self, key: str, on: bool) -> None:
-        await self.hass.services.async_call(
-            "switch",
-            "turn_on" if on else "turn_off",
-            {"entity_id": f"switch.{DOMAIN}_{GUEST_SWITCH[key]}"},
-            blocking=True,
-        )
+        """Switch the guest network of this router directly (no entity involved)."""
+        try:
+            await self.main.api.set_wifi(GUEST_BANDS[key], on)
+        except CellcomAuthError as err:
+            self.entry.async_start_reauth(self.hass)
+            raise HomeAssistantError(
+                "Router rejected the login. Check username/password in the integration settings."
+            ) from err
+        except CellcomError as err:
+            raise HomeAssistantError(f"Router error: {err}") from err
+        if self._refresh_unsub is not None:
+            self._refresh_unsub()
+        self._refresh_unsub = async_call_later(self.hass, WIFI_SETTLE, self._refresh_main)
+
+    async def _refresh_main(self, _now) -> None:
+        self._refresh_unsub = None
+        await self.main.async_request_refresh()
 
     def _arm_guest(self, key: str, end: float) -> None:
         if (old := self._guest_unsub.pop(key, None)) is not None:
             old()
-        # an overdue timer (HA was down) waits 30 s so the switches exist
+        # an overdue timer (HA was down) waits 30 s so the setup can finish
         delay = max(end - time.time(), 30.0 if end <= time.time() else 0.0)
         self._guest_unsub[key] = async_call_later(self.hass, delay, partial(self._guest_expired, key))
 
