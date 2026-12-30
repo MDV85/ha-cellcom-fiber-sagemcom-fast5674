@@ -56,7 +56,7 @@
 | Optical Link Status | `sensor.cellcom_sagemcom_fast5674_optical_status` | `OPERATIONAL`, … |
 | Optical Module RX Power | `sensor.cellcom_sagemcom_fast5674_optical_rx_power` | dBm |
 | Optical Module TX Power | `sensor.cellcom_sagemcom_fast5674_optical_tx_power` | dBm |
-| Optical Signal Quality | `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Отличный … Критический |
+| Optical Signal Quality | `sensor.cellcom_sagemcom_fast5674_optical_signal_quality` | Excellent … Critical |
 | Optical Module Temperature | `sensor.cellcom_sagemcom_fast5674_optical_temperature` | °C |
 | Optical Module Voltage * | `sensor.cellcom_sagemcom_fast5674_optical_voltage` | V |
 | Optical Module Bias Current * | `sensor.cellcom_sagemcom_fast5674_optical_bias_current` | Laser current, mA |
@@ -94,7 +94,7 @@
 | Speed Test Upload | `sensor.cellcom_sagemcom_fast5674_speedtest_upload` | Mbit/s |
 | Speed Test Ping | `sensor.cellcom_sagemcom_fast5674_speedtest_ping` | ms |
 | Speed Test Last Run | `sensor.cellcom_sagemcom_fast5674_speedtest_last_run` | Time |
-| Speed Test Status | `sensor.cellcom_sagemcom_fast5674_speedtest_status` | Ожидание / Идёт: пинг, загрузка, отдача |
+| Speed Test Status | `sensor.cellcom_sagemcom_fast5674_speedtest_status` | Idle / Running: Ping, Download, Upload |
 | Reboot | `button.cellcom_sagemcom_fast5674_reboot` | Restart router |
 | LED Brightness * | `select.cellcom_sagemcom_fast5674_led_brightness` | Router lights |
 | LED Dark Mode * | `switch.cellcom_sagemcom_fast5674_led_dark_mode` | Lights off |
