@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Marketplace-Custom-41BDF5.svg" alt="Marketplace Custom"></a>
+  <a href="https://www.home-assistant.io/"><img src="https://img.shields.io/badge/Marketplace-Default-41BDF5.svg" alt="Marketplace Default"></a>
   <a href="https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/releases"><img src="https://img.shields.io/github/v/release/MDV85/ha-cellcom-fiber-sagemcom-fast5674" alt="Release"></a>
   <img src="https://img.shields.io/github/license/MDV85/ha-cellcom-fiber-sagemcom-fast5674" alt="License">
 </p>
@@ -120,11 +120,9 @@
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-hacs.png" height="42" alt="Installation via Marketplace"></h3>
 
-1. Marketplace → ⋮ → **Custom repositories**.
-2. URL `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`
-3. Type **Integration** → **Add**.
-4. Find **Sagemcom F@st 5674** → **Download**.
-5. Restart Home Assistant.
+1. Marketplace → search for **Sagemcom F@st 5674**.
+2. **Download**.
+3. Restart Home Assistant.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-en-setup.png" height="42" alt="Setup"></h3>
 
@@ -298,11 +296,9 @@ A failed direction keeps its last good value; the sensor then has `last_test_ok:
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-hacs.png" height="42" alt="Установка через Marketplace"></h3>
 
-1. Marketplace → ⋮ → **Пользовательские репозитории**.
-2. URL `https://github.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674`
-3. Тип **Интеграция** → **Добавить**.
-4. Найдите **Sagemcom F@st 5674** → **Скачать**.
-5. Перезапустите Home Assistant.
+1. Marketplace → в поиске **Sagemcom F@st 5674**.
+2. **Скачать**.
+3. Перезапустите Home Assistant.
 
 <h3 align="center"><img src="https://raw.githubusercontent.com/MDV85/ha-cellcom-fiber-sagemcom-fast5674/main/images/h-ru-setup.png" height="42" alt="Настройка"></h3>
 
